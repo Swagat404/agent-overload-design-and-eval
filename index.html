@@ -84,7 +84,7 @@ footer a { color: var(--muted); }
 <header class="article">
 <h1>Fixing OpenPoke&#x27;s agent overload</h1>
 <p class="dek">Keep the continuity, not the agents. Most of the fix is that one change; the rest is about what happens once the chat forgets.</p>
-<div class="meta">Swagat Bhowmik &middot; December 1, 2026 &middot; 12 min read &middot;
+<div class="meta">Swagat Bhowmik &middot; December 1, 2026 &middot; 13 min read &middot;
 <a href="https://github.com/Swagat404/agent-overload-design-and-eval">code, data and every result</a></div>
 </header>
 <p>Near the end of his <a href="https://www.shloked.com/writing/openpoke">OpenPoke write-up</a>, Shlok Khemani lists the
@@ -190,8 +190,8 @@ them corrected mid-way (&ldquo;actually, make it Thursday&rdquo;), two emails ar
 the correction lands on a new agent, and both versions survive. Fixing its email watcher changes neither. With
 disposable jobs, a correction goes to the job that did the work, and the duplicates all but disappear (0 to 3).
 This is routing, not memory: the control, which has no notes, gets 91%. Searching the roster, OpenPoke&rsquo;s own
-suggestion, doesn&rsquo;t help either: corrections stay at 41%. The list gets shorter, but the coordinator still picks
-from it by name.</p>
+suggestion, brings the prompt down to the same size as the disposable designs, yet corrections stay at 41%. The
+size of the list was never the problem; picking from it by name was.</p>
 <p><strong>Memory: once the chat has forgotten, disposable jobs keep far more.</strong> Here, 40 to 300 of Sally&rsquo;s other requests
 come between setting something up and needing it, so the chat summary has long since lost the instruction.</p>
 <figure><img loading="lazy" alt="Memory kept 40 to 300 requests later: OpenPoke 62%, OpenPoke with its watcher fixed 70%, disposable jobs only 87%, this design 93%" src="figures/chart-memory.svg" /></figure>
