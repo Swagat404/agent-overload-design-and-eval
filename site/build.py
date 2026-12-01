@@ -122,6 +122,7 @@ table {{ width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--sans)
 th {{ text-align: left; font-weight: 600; border-bottom: 1.5px solid var(--text); padding: 8px 10px 8px 0; vertical-align: bottom; }}
 td {{ border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }}
 th:not(:first-child), td:not(:first-child) {{ white-space: nowrap; }}
+.table + p > em:only-child {{ display: block; margin-top: -0.9em; font: italic 400 14px/1.5 var(--sans); color: var(--muted); }}
 hr {{ border: 0; border-top: 1px solid var(--rule); margin: 2.4em 0; }}
 footer {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 64px; border-top: 1px solid var(--rule);
           font: 400 14px/1.6 var(--sans); color: var(--muted); }}

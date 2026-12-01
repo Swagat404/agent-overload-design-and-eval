@@ -145,14 +145,18 @@ come between setting something up and needing it, so the chat summary has long s
 Fixing OpenPoke's watcher barely helps here. Disposable jobs, with a coordinator that checks the apps instead of
 trusting the chat, keep 87%, and the notes and the profile take it to 93%.
 
-**At the usual follow-up gap, any system with a working watcher does well.** Hours to days later, the
-instruction is still in the recent chat:
+**At the usual follow-up gap, any system with a working watcher does well.** Here the moment comes hours to days
+after the request, while it is still in the recent chat. Each number is how often the assistant still did what it
+had been asked: kept a promise ("when Diane replies, forward it to Ben"), finished its own earlier work ("send the
+draft you're holding"), or applied a standing rule ("always cc Sam").
 
-| memory kept | OpenPoke | OpenPoke, watcher fixed | Disposable jobs only | This design |
-|---|---|---|---|---|
-| Sally's mailbox | 66% | 89% | 96% | 95% |
-| held-out 1: Sara Shackleton | 69% | 83% | 86% | 86% |
-| held-out 2: Vince Kaminski | 57% | 86% | 96% | 93% |
+| Mailbox | OpenPoke | OpenPoke, watcher fixed | Disposable jobs only | This design |
+|---|---:|---:|---:|---:|
+| Sally Beck (development) | 66% | 89% | 96% | 95% |
+| Sara Shackleton (held out) | 69% | 83% | 86% | 86% |
+| Vince Kaminski (held out) | 57% | 86% | 96% | 93% |
+
+*180 tests per system on each mailbox. The held-out mailboxes were never looked at while building the design.*
 
 Most of OpenPoke's broken promises here came from one bug: its email watcher judged the awaited reply routine and
 dropped it. Fixing the watcher recovers most of them; what remains is a smaller gap in favour of disposable jobs.
