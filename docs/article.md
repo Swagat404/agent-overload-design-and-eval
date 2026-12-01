@@ -136,6 +136,7 @@ them corrected mid-way ("actually, make it Thursday"), two emails arriving in th
 OpenPoke applies fewer than half of the corrections cleanly and leaves 55 duplicate drafts or bookings behind:
 the correction lands on a new agent, and both versions survive. Fixing its email watcher changes neither. With
 disposable jobs, a correction goes to the job that did the work, and the duplicates all but disappear (0 to 3).
+This is routing, not memory: the control, which has no notes, gets 91%.
 
 **Memory: once the chat has forgotten, disposable jobs keep far more.** Here, 40 to 300 of Sally's other requests
 come between setting something up and needing it, so the chat summary has long since lost the instruction.
@@ -194,7 +195,7 @@ most:
 ## Where it falls short
 
 - **The memory layer rests on one benchmark.** Notes and the profile beat disposable jobs alone only once the chat
-  has forgotten an instruction (15 moments to 4). Everywhere else the control ties or is slightly ahead, as on
+  has forgotten an instruction (15 moments to 4, p ≈ 0.02, not corrected for multiple comparisons). Everywhere else the control ties or is slightly ahead, as on
   telling the user about each email exactly once (77% against 70%).
 - **One model.** Everything ran on Claude Haiku 5.5. A stronger model might narrow the gaps.
 - **A benchmark isn't a user.** Nobody answers a fair clarifying question ("London or Houston time?"), and replayed
@@ -203,11 +204,21 @@ most:
 
 ## Next: work that has no id
 
-Some work never touches anything with an id: "help me plan the Lisbon trip" runs over weeks of conversations with
-no thread or event to hang it on, so today it lives only in the chat. The next step is to give it an id of its
-own: a small record per undertaking ("lisbon-trip") with the goal, decisions so far, the next step and the ids of
-what it found, handed to any job that works on it, the way notes are. It isn't built or measured yet; the design
-is in [the design document](design.md#future-work-undertakings-without-an-id).
+Everything above leans on ids, and most of what an assistant does has them. Some work doesn't. "Help me plan the
+Lisbon trip" or "help me choose between the two venues" runs over weeks and many conversations, and there's no
+thread or event to hang it on. Today it lives only in the chat, and the chat forgets.
+
+The fix is to give that work an id of its own. When you start something like that, the assistant opens a small
+record for it under a short name ("lisbon-trip"): the goal, the decisions so far, including what you ruled out,
+the one open next step, and the exact ids of what it found along the way, such as the email with the hotel quote
+or the event for the flight. A job working on the trip is handed that id, so the record reaches it the way notes
+do. The coordinator sees only the few records still open, newest first; finished ones are marked done and drop
+out of view, so they don't grow back into a roster.
+
+Two rules keep it honest. The record is a summary, not permission: writing down "book the 9am train" books
+nothing, and the apps are still checked before anything is called done. And only real undertakings get one; "what
+time is it in Lisbon?" shouldn't. I haven't built or measured this. The first test I'd write: start planning a
+trip, change the budget in a later conversation, and a week after that ask what's still undecided.
 
 ## Takeaways for builders
 

@@ -36,11 +36,13 @@ notes or the user profile (the control); and this design.
 120 busy-hour episodes and 180 memory tests per system and condition; 95% intervals are about ±4 to ±8 points
 ([SUMMARY.md](evals/bench/results/SUMMARY.md)).
 
-- **Disposable jobs fix the overload itself.** Fixing OpenPoke's watcher doesn't: corrections stay at 44%.
+- **Disposable jobs fix the overload itself, by routing.** Corrections reach the job that did the work: 91% even
+  without notes. Fixing OpenPoke's watcher doesn't help: corrections stay at 44%.
 - **The watcher fix recovers most of OpenPoke's lost promises at the usual gap** (46 of its 47 broken promises
   there were the watcher dropping the awaited reply), but once the chat has forgotten an instruction, persistent
   agents still fall far behind.
-- **Notes and the profile help only once the chat has forgotten** (15 moments to 4 against the control, p ≈ 0.02).
+- **Notes and the profile help only once the chat has forgotten** (15 moments to 4 against the control, p ≈ 0.02,
+  not corrected for multiple comparisons).
   Everywhere else the control ties or is slightly ahead, as on telling the user about each email exactly once
   (77% against 70%).
 
