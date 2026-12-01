@@ -19,8 +19,8 @@ def chat(tmp_path, monkeypatch):
     from server.services.conversation.summarization import working_memory_log as wm_mod
 
     wm = wm_mod.WorkingMemoryLog(tmp_path / "working_memory.log")
+    monkeypatch.setattr(conv_log, "_resolve_working_memory_log", lambda: wm)  # before the log is built: it reads this once
     convo = conv_log.ConversationLog(tmp_path / "conversation.log")
-    monkeypatch.setattr(conv_log, "_resolve_working_memory_log", lambda: wm, raising=False)
     monkeypatch.setattr(summarizer, "get_working_memory_log", lambda: wm)
     monkeypatch.setattr(summarizer, "_resolve_conversation_log", lambda: convo)
     monkeypatch.setattr(convo, "_notify_summarization", lambda: None)  # run it by hand here

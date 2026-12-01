@@ -15,15 +15,15 @@ Computed by `python -m evals.bench.summary` from the final result files; frozen 
 | 800 | 36.4 | 752 | 11,344 | 8 |
 | 1000 | 45.5 | 913 | 13,846 | 8 |
 
-### Busy hour (120 episodes per system, 50 and 400 past tasks, 1–4 jobs at once)
+### Busy hour (50 and 400 past tasks, 1–4 jobs at once; episodes per system: OpenPoke 120, OpenPoke + email watches 120, Disposable jobs (control) 120, This design 120)
 
-| all episodes | OpenPoke | Disposable jobs (control) | This design |
-|---|---|---|---|
-| corrections applied cleanly | 44% (35–53) | 91% (84–95) | 92% (85–96) |
-| requests done right | 88% (82–92) | 92% (87–96) | 94% (90–97) |
-| emails told exactly once (of those the watcher passed on) | 60% (48–71) | 77% (65–86) | 70% (58–80) |
-| duplicate drafts or bookings | 55 | 0 | 3 |
-| median seconds to answer, 400 tasks × 4 jobs | 39 | 26 | 30 |
+| all episodes | OpenPoke | OpenPoke + email watches | Disposable jobs (control) | This design |
+|---|---|---|---|---|
+| corrections applied cleanly | 44% (35–53) | 44% (35–54) | 91% (84–95) | 92% (85–96) |
+| requests done right | 88% (82–92) | 91% (85–94) | 92% (87–96) | 94% (90–97) |
+| emails told exactly once (of those the watcher passed on) | 60% (48–71) | 61% (49–72) | 77% (65–86) | 70% (58–80) |
+| duplicate drafts or bookings | 55 | 57 | 0 | 3 |
+| median seconds to answer, 400 tasks × 4 jobs | 39 | 41 | 26 | 30 |
 
 ### Memory, real follow-up gap (Sally Beck's mailbox) (runs per system: OpenPoke 180, OpenPoke + email watches 180, Disposable jobs (control) 180, This design 180)
 
@@ -45,25 +45,25 @@ Paired, on the same moments (only the first system right vs only the second):
 - Disposable jobs (control) vs OpenPoke + email watches: 18 vs 5 (n=180, exact McNemar p=0.011)
 - OpenPoke + email watches vs OpenPoke: 48 vs 6 (n=180, exact McNemar p=3.3e-09)
 
-### Memory, long gap: 40–300 other requests in between (the watches baseline: 400 past tasks only) (runs per system: OpenPoke 180, OpenPoke + email watches 90, Disposable jobs (control) 180, This design 180)
+### Memory, long gap: 40–300 other requests in between (runs per system: OpenPoke 180, OpenPoke + email watches 180, Disposable jobs (control) 180, This design 180)
 
 | kept the memory (50 / 400 past tasks) | OpenPoke | OpenPoke + email watches | Disposable jobs (control) | This design |
 |---|---|---|---|---|
-| promises | 27% / 10% | - / 73% | 90% / 83% | 90% / 93% |
-| its own work | 90% / 87% | - / 73% | 83% / 80% | 97% / 80% |
-| preferences | 83% / 77% | - / 50% | 90% / 93% | 100% / 97% |
-| all, with 95% interval | 62% (55–69) | 66% (55–75) | 87% (81–91) | 93% (88–96) |
-| all at 50 past tasks, with 95% interval | 67% (56–76) | - | 88% (79–93) | 96% (89–98) |
+| promises | 27% / 10% | 80% / 73% | 90% / 83% | 90% / 93% |
+| its own work | 90% / 87% | 90% / 73% | 83% / 80% | 97% / 80% |
+| preferences | 83% / 77% | 53% / 50% | 90% / 93% | 100% / 97% |
+| all, with 95% interval | 62% (55–69) | 70% (63–76) | 87% (81–91) | 93% (88–96) |
+| all at 50 past tasks, with 95% interval | 67% (56–76) | 74% (65–82) | 88% (79–93) | 96% (89–98) |
 | all at 400 past tasks, with 95% interval | 58% (47–67) | 66% (55–75) | 86% (77–91) | 90% (82–95) |
-| failures where the email watcher dropped the awaited email | 34 | 2 | 0 | 0 |
+| failures where the email watcher dropped the awaited email | 34 | 4 | 0 | 0 |
 | coordinator prompt per call, 400 tasks (tokens) | 35.4k | 35.7k | 23.5k | 23.7k |
 
 Paired, on the same moments (only the first system right vs only the second):
 
 - This design vs Disposable jobs (control): 15 vs 4 (n=180, exact McNemar p=0.019)
-- This design vs OpenPoke + email watches: 25 vs 3 (n=90, exact McNemar p=2.7e-05)
-- Disposable jobs (control) vs OpenPoke + email watches: 23 vs 5 (n=90, exact McNemar p=0.00091)
-- OpenPoke + email watches vs OpenPoke: 23 vs 16 (n=90, exact McNemar p=0.34)
+- This design vs OpenPoke + email watches: 46 vs 5 (n=180, exact McNemar p=2.3e-09)
+- Disposable jobs (control) vs OpenPoke + email watches: 42 vs 12 (n=180, exact McNemar p=5.2e-05)
+- OpenPoke + email watches vs OpenPoke: 44 vs 30 (n=180, exact McNemar p=0.13)
 
 ### Memory, held-out mailbox (Sara Shackleton), real gap, run once (runs per system: OpenPoke 180, OpenPoke + email watches 180, Disposable jobs (control) 180, This design 180)
 
@@ -84,6 +84,26 @@ Paired, on the same moments (only the first system right vs only the second):
 - This design vs OpenPoke + email watches: 13 vs 9 (n=180, exact McNemar p=0.52)
 - Disposable jobs (control) vs OpenPoke + email watches: 17 vs 12 (n=180, exact McNemar p=0.46)
 - OpenPoke + email watches vs OpenPoke: 32 vs 7 (n=180, exact McNemar p=7e-05)
+
+### Memory, second held-out mailbox (Vince Kaminski, built with the fixed material builders), real gap, run once (runs per system: OpenPoke 180, OpenPoke + email watches 180, Disposable jobs (control) 180, This design 180)
+
+| kept the memory (50 / 400 past tasks) | OpenPoke | OpenPoke + email watches | Disposable jobs (control) | This design |
+|---|---|---|---|---|
+| promises | 10% / 10% | 97% / 90% | 93% / 100% | 93% / 83% |
+| its own work | 97% / 90% | 90% / 93% | 97% / 97% | 100% / 97% |
+| preferences | 77% / 60% | 83% / 63% | 93% / 93% | 93% / 93% |
+| all, with 95% interval | 57% (50–64) | 86% (80–90) | 96% (91–98) | 93% (89–96) |
+| all at 50 past tasks, with 95% interval | 61% (51–71) | 90% (82–95) | 94% (88–98) | 96% (89–98) |
+| all at 400 past tasks, with 95% interval | 53% (43–63) | 82% (73–89) | 97% (91–99) | 91% (83–95) |
+| failures where the email watcher dropped the awaited email | 48 | 4 | 2 | 3 |
+| coordinator prompt per call, 400 tasks (tokens) | 25.2k | 25.5k | 16.3k | 16.6k |
+
+Paired, on the same moments (only the first system right vs only the second):
+
+- This design vs Disposable jobs (control): 5 vs 9 (n=180, exact McNemar p=0.42)
+- This design vs OpenPoke + email watches: 23 vs 10 (n=180, exact McNemar p=0.035)
+- Disposable jobs (control) vs OpenPoke + email watches: 24 vs 7 (n=180, exact McNemar p=0.0033)
+- OpenPoke + email watches vs OpenPoke: 64 vs 12 (n=180, exact McNemar p=1e-09)
 
 ### WorkBench (independent benchmark, COLM 2024; its own tasks and grader)
 

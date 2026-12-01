@@ -29,6 +29,8 @@ People don't type email addresses or exact subject lines: name people by first n
 would need it to be clear; keep the address when the instruction names someone only by address) and refer to things by a short gist ("the exec program thing", "patti's intern
 email"). When the instruction says what to write, say it in her own short words, as she would tell an
 assistant what to say, but keep every concrete fact: dates, times, amounts, names, decisions.
+When the instruction waits for someone ("When Diane replies, forward it to Ben"), name that person; never
+replace them with "she" or "he", which could point to someone else in the same text.
 Never change what is asked and never add facts.
 Reply with only JSON: {"texts": ["...", ...]}, one per instruction, in order."""
 
@@ -36,7 +38,7 @@ CHECK = """For each pair, answer whether the text message asks the assistant for
 asks: same action, same people, same dates, times and amounts, nothing added or lost. Informal wording,
 typos, paraphrase, dropping the exact subject line, dropping an email address when the person is also named,
 and a first name that clearly points to the same person are all fine; dropping the address of someone named
-only by address is not. Reply with only JSON: {"ok": [true, false, ...]}, one per pair, in order."""
+only by address is not, and neither is a "she" or "he" that could refer to a different person in the text. Reply with only JSON: {"ok": [true, false, ...]}, one per pair, in order."""
 
 _cache: Dict[str, str] = {}
 

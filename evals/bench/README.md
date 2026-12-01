@@ -119,8 +119,10 @@ python -m evals.bench.run --sizes 50 400 --repeats 3 --gap long --tag mem-long
 EVAL_MAILBOX=shackleton python -m evals.bench.run --sizes 50 400 --repeats 3 --gap real --tag heldout-mem-real
 # the fixed-watcher baseline (added after the freeze)
 python -m evals.bench.run --systems openpoke+watches --sizes 50 400 --repeats 3 --gap real --tag mem-real-watches
-python -m evals.bench.run --systems openpoke+watches --sizes 400 --repeats 3 --gap long --tag mem-long-watches
+python -m evals.bench.run --systems openpoke+watches --sizes 50 400 --repeats 3 --gap long --tag mem-long-watches
 EVAL_MAILBOX=shackleton python -m evals.bench.run --systems openpoke+watches --sizes 50 400 --repeats 3 --gap real --tag heldout-mem-real-watches
+# held-out mailbox 2, built with the fixed material builders (realworld/pick_heldout.py chooses it)
+EVAL_MAILBOX=kaminski python -m evals.bench.run --systems openpoke openpoke+watches disposable ours --sizes 50 400 --repeats 3 --gap real --tag heldout2-mem-real
 python -m evals.bench.summary          # results/SUMMARY.md: the headline tables
 python -m evals.bench.article_charts   # docs/figures/chart-*.svg: the article's charts
 python -m evals.bench.judge --audit 40 # results/judge_audit.md: judge answers for a person to check

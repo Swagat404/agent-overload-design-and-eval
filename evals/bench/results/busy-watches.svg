@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 532" font-family="system-ui, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="40" y="26" font-size="17" font-weight="700">More agents at once: does the assistant still get it right?</text>
+<text x="40" y="54" font-size="12" fill="#6b7280">account with 50 past tasks</text>
+<g transform="translate(0,50)"><text x="40" y="18" font-size="13" font-weight="600">Corrections applied cleanly</text>
+<line x1="40" x2="240" y1="158.0" y2="158.0" stroke="#e5e7eb"/><text x="34" y="162.0" font-size="10" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="240" y1="90.0" y2="90.0" stroke="#e5e7eb"/><text x="34" y="94.0" font-size="10" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="240" y1="22.0" y2="22.0" stroke="#e5e7eb"/><text x="34" y="26.0" font-size="10" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">1</text>
+<text x="140.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">2</text>
+<text x="230.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">4</text>
+<text x="140.0" y="184" font-size="10" text-anchor="middle" fill="#6b7280">jobs at once</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,80 140,97 230,97"/>
+<line x1="50" x2="50" y1="114" y2="51" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#ca8a04"/>
+<line x1="140" x2="140" y1="123" y2="69" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="140" cy="97" r="4" fill="#ca8a04"/>
+<line x1="230" x2="230" y1="123" y2="69" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="230" cy="97" r="4" fill="#ca8a04"/>
+<text x="237" y="101" font-size="11" font-weight="700" fill="#ca8a04">45%</text>
+</g>
+<g transform="translate(300,50)"><text x="40" y="18" font-size="13" font-weight="600">Each email told once</text>
+<line x1="40" x2="240" y1="158.0" y2="158.0" stroke="#e5e7eb"/><text x="34" y="162.0" font-size="10" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="240" y1="90.0" y2="90.0" stroke="#e5e7eb"/><text x="34" y="94.0" font-size="10" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="240" y1="22.0" y2="22.0" stroke="#e5e7eb"/><text x="34" y="26.0" font-size="10" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">1</text>
+<text x="140.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">2</text>
+<text x="230.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">4</text>
+<text x="140.0" y="184" font-size="10" text-anchor="middle" fill="#6b7280">jobs at once</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,98 140,67 230,96"/>
+<line x1="50" x2="50" y1="132" y2="58" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="50" cy="98" r="4" fill="#ca8a04"/>
+<line x1="140" x2="140" y1="105" y2="41" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="140" cy="67" r="4" fill="#ca8a04"/>
+<line x1="230" x2="230" y1="129" y2="60" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="230" cy="96" r="4" fill="#ca8a04"/>
+<text x="237" y="100" font-size="11" font-weight="700" fill="#ca8a04">45%</text>
+</g>
+<g transform="translate(600,50)"><text x="40" y="18" font-size="13" font-weight="600">Requests done right</text>
+<line x1="40" x2="240" y1="158.0" y2="158.0" stroke="#e5e7eb"/><text x="34" y="162.0" font-size="10" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="240" y1="90.0" y2="90.0" stroke="#e5e7eb"/><text x="34" y="94.0" font-size="10" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="240" y1="22.0" y2="22.0" stroke="#e5e7eb"/><text x="34" y="26.0" font-size="10" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">1</text>
+<text x="140.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">2</text>
+<text x="230.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">4</text>
+<text x="140.0" y="184" font-size="10" text-anchor="middle" fill="#6b7280">jobs at once</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,45 140,29 230,38"/>
+<line x1="50" x2="50" y1="99" y2="26" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="50" cy="45" r="4" fill="#ca8a04"/>
+<line x1="140" x2="140" y1="54" y2="23" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="140" cy="29" r="4" fill="#ca8a04"/>
+<line x1="230" x2="230" y1="52" y2="30" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="230" cy="38" r="4" fill="#ca8a04"/>
+<text x="237" y="42" font-size="11" font-weight="700" fill="#ca8a04">88%</text>
+</g>
+<text x="40" y="280" font-size="12" fill="#6b7280">account with 400 past tasks</text>
+<g transform="translate(0,276)"><text x="40" y="18" font-size="13" font-weight="600">Corrections applied cleanly</text>
+<line x1="40" x2="240" y1="158.0" y2="158.0" stroke="#e5e7eb"/><text x="34" y="162.0" font-size="10" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="240" y1="90.0" y2="90.0" stroke="#e5e7eb"/><text x="34" y="94.0" font-size="10" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="240" y1="22.0" y2="22.0" stroke="#e5e7eb"/><text x="34" y="26.0" font-size="10" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">1</text>
+<text x="140.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">2</text>
+<text x="230.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">4</text>
+<text x="140.0" y="184" font-size="10" text-anchor="middle" fill="#6b7280">jobs at once</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,100 140,110 230,97"/>
+<line x1="50" x2="50" y1="129" y2="66" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="50" cy="100" r="4" fill="#ca8a04"/>
+<line x1="140" x2="140" y1="133" y2="81" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="140" cy="110" r="4" fill="#ca8a04"/>
+<line x1="230" x2="230" y1="123" y2="69" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="230" cy="97" r="4" fill="#ca8a04"/>
+<text x="237" y="101" font-size="11" font-weight="700" fill="#ca8a04">45%</text>
+</g>
+<g transform="translate(300,276)"><text x="40" y="18" font-size="13" font-weight="600">Each email told once</text>
+<line x1="40" x2="240" y1="158.0" y2="158.0" stroke="#e5e7eb"/><text x="34" y="162.0" font-size="10" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="240" y1="90.0" y2="90.0" stroke="#e5e7eb"/><text x="34" y="94.0" font-size="10" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="240" y1="22.0" y2="22.0" stroke="#e5e7eb"/><text x="34" y="26.0" font-size="10" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">1</text>
+<text x="140.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">2</text>
+<text x="230.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">4</text>
+<text x="140.0" y="184" font-size="10" text-anchor="middle" fill="#6b7280">jobs at once</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,52 140,71 230,67"/>
+<line x1="50" x2="50" y1="96" y2="31" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="50" cy="52" r="4" fill="#ca8a04"/>
+<line x1="140" x2="140" y1="110" y2="43" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="140" cy="71" r="4" fill="#ca8a04"/>
+<line x1="230" x2="230" y1="105" y2="41" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="230" cy="67" r="4" fill="#ca8a04"/>
+<text x="237" y="71" font-size="11" font-weight="700" fill="#ca8a04">67%</text>
+</g>
+<g transform="translate(600,276)"><text x="40" y="18" font-size="13" font-weight="600">Requests done right</text>
+<line x1="40" x2="240" y1="158.0" y2="158.0" stroke="#e5e7eb"/><text x="34" y="162.0" font-size="10" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="240" y1="90.0" y2="90.0" stroke="#e5e7eb"/><text x="34" y="94.0" font-size="10" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="240" y1="22.0" y2="22.0" stroke="#e5e7eb"/><text x="34" y="26.0" font-size="10" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">1</text>
+<text x="140.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">2</text>
+<text x="230.0" y="170" font-size="10" text-anchor="middle" fill="#6b7280">4</text>
+<text x="140.0" y="184" font-size="10" text-anchor="middle" fill="#6b7280">jobs at once</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,45 140,36 230,31"/>
+<line x1="50" x2="50" y1="99" y2="26" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="50" cy="45" r="4" fill="#ca8a04"/>
+<line x1="140" x2="140" y1="63" y2="26" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="140" cy="36" r="4" fill="#ca8a04"/>
+<line x1="230" x2="230" y1="44" y2="26" stroke="#ca8a04" stroke-opacity="0.3" stroke-width="6"/><circle cx="230" cy="31" r="4" fill="#ca8a04"/>
+<text x="237" y="35" font-size="11" font-weight="700" fill="#ca8a04">93%</text>
+</g>
+<rect x="40" y="508" width="14" height="4" fill="#ca8a04"/><text x="60" y="514" font-size="12">OpenPoke + email watches</text>
+</svg>

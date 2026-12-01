@@ -64,20 +64,23 @@ def _header(first: str, systems=SYSTEMS) -> List[str]:
 
 def busy(rows: List[Dict]) -> List[str]:
     rows = [r for r in rows if r.get("items")]
-    out = [f"### Busy hour ({len(rows) // 3} episodes per system, 50 and 400 past tasks, 1–4 jobs at once)", ""]
-    out += _header("all episodes")
+    systems = SYSTEMS[:1] + ([WATCHED] if any(r["system"] == WATCHED[0] for r in rows) else []) + SYSTEMS[1:]
+    n = {s: sum(1 for r in rows if r["system"] == s) for s, _ in systems}
+    out = [f"### Busy hour (50 and 400 past tasks, 1–4 jobs at once; episodes per system: "
+           + ", ".join(f"{label} {n[s]}" for s, label in systems) + ")", ""]
+    out += _header("all episodes", systems)
     for item, label in (("correction", "corrections applied cleanly"), ("request", "requests done right"),
                         ("alert", "emails told exactly once (of those the watcher passed on)")):
         cells = []
-        for s, _ in SYSTEMS:
+        for s, _ in systems:
             its = [i for r in rows if r["system"] == s for i in r["items"] if i["item"] == item]
             cells.append(_pct(sum(i["ok"] for i in its), len(its)))
         out.append(f"| {label} | " + " | ".join(cells) + " |")
     for why, label in (("duplicate", "duplicate drafts or bookings"),):
         out.append(f"| {label} | " + " | ".join(
-            str(sum(1 for r in rows if r["system"] == s for i in r["items"] if i["why"] == why)) for s, _ in SYSTEMS) + " |")
+            str(sum(1 for r in rows if r["system"] == s for i in r["items"] if i["why"] == why)) for s, _ in systems) + " |")
     secs = []
-    for s, _ in SYSTEMS:
+    for s, _ in systems:
         v = [i["seconds"] for r in rows if r["system"] == s and r["size"] == 400 and r["k"] == 4
              for i in r["items"] if i.get("seconds") is not None]
         secs.append(f"{statistics.median(v):.0f}" if v else "-")
@@ -151,12 +154,14 @@ def main() -> None:
     growth = RESULTS / "growth.md"
     if growth.exists():
         lines += ["### The overload, measured exactly (no model calls)", "", growth.read_text().strip(), ""]
-    lines += busy(_load("busy.json"))
+    lines += busy(_load("busy.json") + _load("busy-watches.json"))
     lines += memory(_load("mem-real.json") + _load("mem-real-watches.json"), "Memory, real follow-up gap (Sally Beck's mailbox)")
     lines += memory(_load("mem-long.json") + _load("mem-long-watches.json"),
-                    "Memory, long gap: 40–300 other requests in between (the watches baseline: 400 past tasks only)")
+                    "Memory, long gap: 40–300 other requests in between")
     lines += memory(_load("heldout-mem-real.json") + _load("heldout-mem-real-watches.json"),
                     "Memory, held-out mailbox (Sara Shackleton), real gap, run once")
+    lines += memory(_load("heldout2-mem-real.json"),
+                    "Memory, second held-out mailbox (Vince Kaminski, built with the fixed material builders), real gap, run once")
     lines += workbench()
     (RESULTS / "SUMMARY.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

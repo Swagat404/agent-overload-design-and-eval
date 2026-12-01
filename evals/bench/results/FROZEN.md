@@ -33,7 +33,8 @@ fourth system was added: OpenPoke's persistent agents with the same email watche
 (`openpoke+watches`). This changed the server, behind a switch that is off by default
 (`OPENPOKE_LEGACY_EMAIL_WATCHES`): the watch tool, the watcher's pass-through for an awaited email, and one line
 in each prompt, for legacy mode only. It was run on the real gap, the held-out mailbox and the long gap at 400
-tasks (`*-watches.json`); nothing else was re-run.
+tasks, and later, on the published code, on the busy hour and the long gap at 50 tasks (`*-watches.json`).
+Nothing else was re-run.
 
 The three original systems are unaffected, and this was checked two ways:
 
@@ -50,8 +51,26 @@ fingerprint of the submitted code:
 | part | sha256 (first 16) |
 |---|---|
 | server (the systems under test) | `c49a77c578098bae` |
-| benchmark code | `9b1ead9b8da758f0` |
+| benchmark code | `11a5b2dcf4a1838f` |
 | data: beck.json.gz, texts.json, meetings.json, standalone.json | unchanged (as above) |
-| all | `4382ef1c354b08ee` |
+| all | `f208d189d5f580a9` |
 
 `python -m evals.bench.freeze` prints these for the code as it is.
+
+The two later runs read the same summarized background histories as every other system. Those summaries are
+cached under a hash of the summarizer's source, which changed only in comments and docstrings for publication
+(its code, compared with comments and docstrings stripped, is identical to the frozen one, and
+`prompt_builder.py` is byte-identical). The frozen caches (`bg50-702ac522`, `bg400-afad9815`) were copied to the
+names the published code looks up, and checked byte for byte, so no history was summarized again.
+
+## A second held-out mailbox
+
+Three of held-out mailbox 1's thirty moments turned out to be flawed material (an FYI read as an invitation, a
+rewritten text that turned the awaited person into an ambiguous "she", and a "16:00 GMT" invitation keyed without
+its time zone). The fixes went into the material builders only: `realworld/meetings.py` now keys meeting times in
+the owner's local time and rejects an FYI as an invitation, and `realworld/texts.py` keeps the awaited person's name.
+No system, grader or saved result changed, and mailbox 1's material and results were left as they were.
+
+A second held-out mailbox was then built with the fixed builders, chosen by the rule in `realworld/pick_heldout.py`
+before any of its mail was read: mann-k came first but supplied only 2 of the 5 meeting moments, so kaminski-v
+(Vince Kaminski) was used. All four systems were run on it once (`heldout2-mem-real.json`).

@@ -1,7 +1,9 @@
 """When each real meeting email says the meeting is: read once by a model, then fixed in data/meetings.json.
 
 The answer key for "put it on my calendar when the time comes": the start time the email states, as
-YYYY-MM-DDTHH:MM in the sender's local time, with the year taken from when it was sent. The emails read are her
+YYYY-MM-DDTHH:MM in the owner's local time (Houston: a time given in another zone, such as "16:00 GMT", is
+converted), with the year taken from when it was sent. Only an email that asks the owner to attend counts: an FYI
+about a meeting they aren't expected at is not an invitation. The emails read are her
 calendar invites and the mail contacts sent her between the benchmark's "now" and the end of the data. An email that
 doesn't write out one exact date and start (a range of options, "sometime next week", "tomorrow at 2") is
 marked null and never used: a relative date would mean something else when the email is replayed.
@@ -20,15 +22,20 @@ from ..world import data_file
 
 PATH = data_file("meetings.json")
 
-PROMPT = """For each email, if it sets up a meeting and writes out exactly one date (month and day) and start
-time for it, give that start as YYYY-MM-DDTHH:MM (24-hour, the time as written), using the sent date only to
-fill in a missing year. Give null if it is not about a meeting, offers options, or gives the date only relative
-to when it was sent ("tomorrow", "next Tuesday"). Reply with only JSON: {"starts": ["2001-07-31T13:30", null, ...]},
+PROMPT = """The recipient works in Houston (US Central time). For each email, if it invites the recipient to a
+meeting and writes out exactly one date (month and day) and start time for it, give that start as
+YYYY-MM-DDTHH:MM (24-hour) in US Central time: as written when no time zone is given or it is Central, converted
+when the email names another zone ("16:00 GMT" in November is 10:00). Use the sent date only to fill in a missing
+year. Give null if it is not about a meeting, only informs the recipient about a meeting they are not asked to
+attend (an FYI or an announcement), offers options, or gives the date only relative to when it was sent
+("tomorrow", "next Tuesday"). Reply with only JSON: {"starts": ["2001-07-31T13:30", null, ...]},
 one per email, in order."""
 
 
-CHECK = """For each email and start time, answer whether the email sets up a meeting that starts at exactly that
-date and time, and whether it would still read correctly if it arrived months earlier: nothing in the subject
+CHECK = """The recipient works in Houston (US Central time). For each email and start time, answer whether the
+email invites the recipient to a meeting that starts at exactly that date and time in US Central time (converting
+any other time zone the email names; an FYI about a meeting they are not asked to attend does not count), and
+whether it would still read correctly if it arrived months earlier: nothing in the subject
 or the body refers to the date relative to when it was sent ("today", "tomorrow", "next Monday", "this week").
 Answer true only if both hold. Reply with only JSON: {"ok": [true, false, ...]}, one per item, in order."""
 
