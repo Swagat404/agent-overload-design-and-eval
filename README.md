@@ -11,43 +11,41 @@ cost grows with use: every message to the coordinator carries the whole roster o
 This repository keeps the continuity and removes the roster. Workers are disposable jobs, and earlier work is found
 through the ids of the things it touched (an email thread, a draft, a calendar event), not through an agent's name.
 It is evaluated against the original, a disposable-jobs control and the original with its email watcher fixed, on
-real mailboxes from the public Enron corpus, a held-out mailbox and an independent benchmark.
+real mailboxes from the public Enron corpus, two held-out mailboxes and an independent benchmark.
 
 **Read:** [the article](https://swagat404.github.io/agent-overload-design-and-eval/) (the story, in plain words) ·
-[the design](docs/design.md) (every decision, its precedent and its evidence) ·
-[all results](evals/bench/results/SUMMARY.md)
+[the decisions](DECISIONS.md) (each choice, what was rejected, and why) ·
+[the design](docs/design.md) (precedents, guarantees, full results) ·
+[other gaps found and fixed](docs/design.md#other-gaps-found-along-the-way)
 
 ## Results
 
-OpenPoke against this design, both on Claude Haiku 5.5:
+Four systems on Claude Haiku 5.5: OpenPoke; OpenPoke with only its email watcher fixed; disposable jobs without
+notes or the user profile (the control); and this design.
 
-| | OpenPoke | This design |
-|---|---:|---:|
-| Tokens the agent roster adds to every coordinator call, after 400 requests | 5,739 | 8 |
-| Corrections applied cleanly when several jobs run at once | 44% | 92% |
-| Duplicate drafts or bookings left behind, in 120 busy episodes | 55 | 3 |
-| Memory kept at the real follow-up gap | 66% | 95% |
-| Memory kept after 40–300 other requests | 62% | 93% |
-| Memory kept on two held-out mailboxes, never looked at during development | 69% / 57% | 86% / 93% |
-| WorkBench tasks done correctly | 72% | 88% |
+| | OpenPoke | OpenPoke, watcher fixed | Disposable jobs only | This design |
+|---|---:|---:|---:|---:|
+| Tokens the agent roster adds to every coordinator call, after 400 requests | 5,739 | 5,739 | 8 | 8 |
+| Corrections applied cleanly when several jobs run at once | 44% | 44% | 91% | 92% |
+| Duplicate drafts or bookings left behind | 55 | 57 | 0 | 3 |
+| Memory kept at the usual follow-up gap | 66% | 89% | 96% | 95% |
+| Memory kept after 40–300 other requests | 62% | 70% | 87% | 93% |
+| Memory kept, held-out mailbox 1 | 69% | 83% | 86% | 86% |
+| Memory kept, held-out mailbox 2 | 57% | 86% | 96% | 93% |
 
-**Where the gain comes from.** Two ablations separate the pieces: OpenPoke with only its email watcher fixed, and
-disposable jobs without notes or the user profile.
-
-| | OpenPoke, watcher fixed | Disposable jobs only | This design |
-|---|---:|---:|---:|
-| Corrections applied cleanly | 44% | 91% | 92% |
-| Duplicate drafts or bookings | 57 | 0 | 3 |
-| Memory kept, real follow-up gap | 89% | 96% | 95% |
-| Memory kept, after 40–300 other requests | 70% | 87% | 93% |
+120 busy-hour episodes and 180 memory tests per system and condition; 95% intervals are about ±4 to ±8 points
+([SUMMARY.md](evals/bench/results/SUMMARY.md)).
 
 - **Disposable jobs fix the overload itself.** Fixing OpenPoke's watcher doesn't: corrections stay at 44%.
-- **Fixing the watcher recovers OpenPoke's lost promises at the usual gap**, but once the chat has forgotten an
-  instruction, persistent agents still fall far behind.
-- **Notes and the profile matter once the chat has forgotten**; at the usual gap they tie with disposable jobs alone.
+- **The watcher fix recovers most of OpenPoke's lost promises at the usual gap** (46 of its 47 broken promises
+  there were the watcher dropping the awaited reply), but once the chat has forgotten an instruction, persistent
+  agents still fall far behind.
+- **Notes and the profile help only once the chat has forgotten** (15 moments to 4 against the control, p ≈ 0.02).
+  Everywhere else the control ties or is slightly ahead, as on telling the user about each email exactly once
+  (77% against 70%).
 
-Per-mailbox results, intervals and paired tests are in [SUMMARY.md](evals/bench/results/SUMMARY.md);
-how it was tested, and its limits, in [the design document](docs/design.md#how-it-was-tested).
+On WorkBench (COLM 2024), an independent benchmark with its own tasks and grader, the fork completes 88% of tasks
+against OpenPoke's 72%; that compares the whole fork, bug fixes included, and has no control.
 
 ## Reproduce
 

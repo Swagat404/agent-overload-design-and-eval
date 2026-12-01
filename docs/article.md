@@ -45,11 +45,11 @@ Now fast-forward three weeks. The roster has a few hundred names on it: "Email t
 
 ![Tokens added to every coordinator call as history grows: OpenPoke's roster reaches 5,739 tokens at 400 requests and 13,846 at 1,000; this design stays at 8](figures/chart-growth.svg)
 
-## What everyone else does
+## How others design it
 
 Before changing anything, I read how other assistants handle this: Claude Code, Hermes Agent, Anthropic's
 multi-agent research system, OpenInstinct, and a handful of memory libraries. They disagree about a lot, but on
-this they all agree: **workers are disposable**. A sub-agent gets a task, does it, reports back and is gone.
+this the ones I read agree: **workers are disposable**. A sub-agent gets a task, does it, reports back and is gone.
 OpenPoke's persistent agents are the outlier, as Shlok says himself.
 
 So where does the memory go? The answers rhyme too. Claude Code loads a folder's rules when you touch a file in
@@ -158,13 +158,16 @@ draft you're holding"), or applied a standing rule ("always cc Sam").
 
 *180 tests per system on each mailbox. The held-out mailboxes were never looked at while building the design.*
 
-Most of OpenPoke's broken promises here came from one bug: its email watcher judged the awaited reply routine and
-dropped it. Fixing the watcher recovers most of them; what remains is a smaller gap in favour of disposable jobs.
+46 of OpenPoke's 47 broken promises on Sally's mailbox came from one bug: its email watcher judged the awaited
+reply routine and dropped it. Fixing the watcher recovers most of them; what remains is a smaller gap in favour of
+disposable jobs. At this gap the notes and the profile add nothing: disposable jobs alone tie with the full design
+or edge ahead on every mailbox.
 
 **On a benchmark I didn't write**, WorkBench's 120 workplace tasks, the fork completes 88% against OpenPoke's 72%.
 That measures the assistant as a whole, bug fixes included.
 
-Intervals, paired tests and the failure analysis are in [the design document](design.md#results).
+Every bar and cell is 120 to 180 tests per system, so 95% intervals are about ±4 to ±8 points. The full
+intervals, paired tests and failure analysis are in [the design document](design.md#results).
 
 ## Should I have just shipped the control?
 
@@ -191,7 +194,8 @@ most:
 ## Where it falls short
 
 - **The memory layer rests on one benchmark.** Notes and the profile beat disposable jobs alone only once the chat
-  has forgotten an instruction; everywhere else the two tie.
+  has forgotten an instruction (15 moments to 4). Everywhere else the control ties or is slightly ahead, as on
+  telling the user about each email exactly once (77% against 70%).
 - **One model.** Everything ran on Claude Haiku 5.5. A stronger model might narrow the gaps.
 - **A benchmark isn't a user.** Nobody answers a fair clarifying question ("London or Houston time?"), and replayed
   email arrives at the benchmark's "now", not when it was sent.
@@ -199,21 +203,11 @@ most:
 
 ## Next: work that has no id
 
-Everything above leans on ids, and most of what an assistant does has them. Some work doesn't. "Help me plan the
-Lisbon trip" or "help me choose between the two venues" runs over weeks and many conversations, and there's no
-thread or event to hang it on. Today it lives only in the chat, and the chat forgets.
-
-The fix is to give that work an id of its own. When you start something like that, the assistant opens a small
-record for it under a short name ("lisbon-trip"): the goal, the decisions so far, including what you ruled out,
-the one open next step, and the exact ids of what it found along the way, such as the email with the hotel quote
-or the event for the flight. A job working on the trip is handed that id, so the record reaches it the way notes
-do. The coordinator sees only the few records still open, newest first; finished ones are marked done and drop
-out of view, so they don't grow back into a roster.
-
-Two rules keep it honest. The record is a summary, not permission: writing down "book the 9am train" books
-nothing, and the apps are still checked before anything is called done. And only real undertakings get one; "what
-time is it in Lisbon?" shouldn't. I haven't built or measured this. The first test I'd write: start planning a
-trip, change the budget in a later conversation, and a week after that ask what's still undecided.
+Some work never touches anything with an id: "help me plan the Lisbon trip" runs over weeks of conversations with
+no thread or event to hang it on, so today it lives only in the chat. The next step is to give it an id of its
+own: a small record per undertaking ("lisbon-trip") with the goal, decisions so far, the next step and the ids of
+what it found, handed to any job that works on it, the way notes are. It isn't built or measured yet; the design
+is in [the design document](design.md#future-work-undertakings-without-an-id).
 
 ## Takeaways for builders
 
