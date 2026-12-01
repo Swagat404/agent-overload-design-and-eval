@@ -62,6 +62,7 @@ table { width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--sans);
 th { text-align: left; font-weight: 600; border-bottom: 1.5px solid var(--text); padding: 8px 10px 8px 0; vertical-align: bottom; }
 td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
 th:not(:first-child), td:not(:first-child) { white-space: nowrap; }
+.table + p > em:only-child { display: block; margin-top: -0.9em; font: italic 400 14px/1.5 var(--sans); color: var(--muted); }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4em 0; }
 footer { max-width: 720px; margin: 0 auto; padding: 28px 20px 64px; border-top: 1px solid var(--rule);
           font: 400 14px/1.6 var(--sans); color: var(--muted); }
@@ -193,42 +194,45 @@ come between setting something up and needing it, so the chat summary has long s
 <figure><img loading="lazy" alt="Memory kept 40 to 300 requests later: OpenPoke 62%, OpenPoke with its watcher fixed 70%, disposable jobs only 87%, this design 93%" src="figures/chart-memory.svg" /></figure>
 <p>Fixing OpenPoke&rsquo;s watcher barely helps here. Disposable jobs, with a coordinator that checks the apps instead of
 trusting the chat, keep 87%, and the notes and the profile take it to 93%.</p>
-<p><strong>At the usual follow-up gap, any system with a working watcher does well.</strong> Hours to days later, the
-instruction is still in the recent chat:</p>
+<p><strong>At the usual follow-up gap, any system with a working watcher does well.</strong> Here the moment comes hours to days
+after the request, while it is still in the recent chat. Each number is how often the assistant still did what it
+had been asked: kept a promise (&ldquo;when Diane replies, forward it to Ben&rdquo;), finished its own earlier work (&ldquo;send the
+draft you&rsquo;re holding&rdquo;), or applied a standing rule (&ldquo;always cc Sam&rdquo;).</p>
 <div class="table"><table>
 <thead>
 <tr>
-<th>memory kept</th>
-<th>OpenPoke</th>
-<th>OpenPoke, watcher fixed</th>
-<th>Disposable jobs only</th>
-<th>This design</th>
+<th>Mailbox</th>
+<th style="text-align: right;">OpenPoke</th>
+<th style="text-align: right;">OpenPoke, watcher fixed</th>
+<th style="text-align: right;">Disposable jobs only</th>
+<th style="text-align: right;">This design</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Sally&rsquo;s mailbox</td>
-<td>66%</td>
-<td>89%</td>
-<td>96%</td>
-<td>95%</td>
+<td>Sally Beck (development)</td>
+<td style="text-align: right;">66%</td>
+<td style="text-align: right;">89%</td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">95%</td>
 </tr>
 <tr>
-<td>held-out 1: Sara Shackleton</td>
-<td>69%</td>
-<td>83%</td>
-<td>86%</td>
-<td>86%</td>
+<td>Sara Shackleton (held out)</td>
+<td style="text-align: right;">69%</td>
+<td style="text-align: right;">83%</td>
+<td style="text-align: right;">86%</td>
+<td style="text-align: right;">86%</td>
 </tr>
 <tr>
-<td>held-out 2: Vince Kaminski</td>
-<td>57%</td>
-<td>86%</td>
-<td>96%</td>
-<td>93%</td>
+<td>Vince Kaminski (held out)</td>
+<td style="text-align: right;">57%</td>
+<td style="text-align: right;">86%</td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">93%</td>
 </tr>
 </tbody>
 </table></div>
+<p><em>180 tests per system on each mailbox. The held-out mailboxes were never looked at while building the design.</em></p>
 <p>Most of OpenPoke&rsquo;s broken promises here came from one bug: its email watcher judged the awaited reply routine and
 dropped it. Fixing the watcher recovers most of them; what remains is a smaller gap in favour of disposable jobs.</p>
 <p><strong>On a benchmark I didn&rsquo;t write</strong>, WorkBench&rsquo;s 120 workplace tasks, the fork completes 88% against OpenPoke&rsquo;s 72%.
