@@ -1,35 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="The size of the problem: every call carries the whole roster">
-<title>The size of the problem: every call carries the whole roster</title><desc>OpenPoke adds 5,739 tokens per call at 400 past requests and 13,846 at 1000; this design adds 8 regardless.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" role="img" aria-label="OpenPoke&#x27;s coordinator carries a roster that never stops growing">
+<title>OpenPoke&#x27;s coordinator carries a roster that never stops growing</title><desc>OpenPoke adds 13,846 tokens per call after 1000 past requests; this design adds 8.</desc>
 <style>
-  .bg{fill:#ffffff} .t1{fill:#1a1a1a} .t2{fill:#5f5f5f} .grid{stroke:#e6e6e6} .axis{stroke:#bdbdbd}
-  .s0{fill:#257de0;stroke:#257de0} .s1{fill:#f47230;stroke:#f47230} .s2{fill:#00b894;stroke:#00b894}
-  .s3{fill:#164a86;stroke:#164a86}
-  text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+  .bg{fill:#fdfdfc} .t1{fill:#1c1c1a} .t2{fill:#6b6b66} .grid{stroke:#ececea} .axis{stroke:#cfcfcb}
+  .base{fill:#c9c9c4;stroke:#c9c9c4} .hi{fill:#1f6fd1;stroke:#1f6fd1}
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
   @media (prefers-color-scheme: dark){
-    .bg{fill:#191919} .t1{fill:#efefef} .t2{fill:#9c9c9c} .grid{stroke:#2e2e2e} .axis{stroke:#4a4a4a}
-    .s0{fill:#338ced;stroke:#338ced} .s1{fill:#e76624;stroke:#e76624} .s2{fill:#00a888;stroke:#00a888}
-    .s3{fill:#8bb8ee;stroke:#8bb8ee}
+    .bg{fill:#161615} .t1{fill:#ecebe6} .t2{fill:#9b9a94} .grid{stroke:#2b2b29} .axis{stroke:#44443f}
+    .base{fill:#5a5a55;stroke:#5a5a55} .hi{fill:#4b93ec;stroke:#4b93ec}
   }
 </style>
-<rect class="bg" width="680" height="330"/>
-<text class="t1" x="16" y="28" font-size="16" font-weight="650">The size of the problem: every call carries the whole roster</text>
-<text class="t2" x="16" y="47" font-size="12">Tokens added per coordinator call, replaying a real executive's requests. Counted, not a model result</text>
-<rect class="s0" x="64" y="57" width="10" height="10" rx="2"/><text class="t2" x="79" y="66" font-size="12">OpenPoke: one agent per task, all listed</text>
-<rect class="s2" x="365" y="57" width="10" height="10" rx="2"/><text class="t2" x="380" y="66" font-size="12">This design: only running jobs</text>
-<line class="grid" x1="64" x2="560" y1="278.0" y2="278.0"/><text class="t2" x="56" y="282.0" font-size="11" text-anchor="end">0k</text>
-<line class="grid" x1="64" x2="560" y1="211.3" y2="211.3"/><text class="t2" x="56" y="215.3" font-size="11" text-anchor="end">5k</text>
-<line class="grid" x1="64" x2="560" y1="144.7" y2="144.7"/><text class="t2" x="56" y="148.7" font-size="11" text-anchor="end">10k</text>
-<line class="grid" x1="64" x2="560" y1="78.0" y2="78.0"/><text class="t2" x="56" y="82.0" font-size="11" text-anchor="end">15k</text>
-<text class="t2" x="64.0" y="296" font-size="11" text-anchor="middle">0</text>
-<text class="t2" x="163.2" y="296" font-size="11" text-anchor="middle">200</text>
-<text class="t2" x="262.4" y="296" font-size="11" text-anchor="middle">400</text>
-<text class="t2" x="361.6" y="296" font-size="11" text-anchor="middle">600</text>
-<text class="t2" x="460.8" y="296" font-size="11" text-anchor="middle">800</text>
-<text class="t2" x="560.0" y="296" font-size="11" text-anchor="middle">1000</text>
-<text class="t2" x="312" y="318" font-size="11.5" text-anchor="middle">past requests</text>
-<polyline class="s0" fill="none" stroke-width="2" points="64.0,277.9 88.8,268.0 113.6,259.0 163.2,240.0 262.4,201.5 361.6,162.4 460.8,126.7 560.0,93.4" style="fill:none"/>
-<circle class="s0" cx="560.0" cy="93.4" r="4"/><text class="t1" x="569.0" y="97.4" font-size="12" font-weight="600">13,846 tokens</text>
-<polyline class="s2" fill="none" stroke-width="2" points="64.0,277.9 88.8,277.9 113.6,277.9 163.2,277.9 262.4,277.9 361.6,277.9 460.8,277.9 560.0,277.9" style="fill:none"/>
-<circle class="s2" cx="560.0" cy="277.9" r="4"/><text class="t1" x="569.0" y="281.9" font-size="12" font-weight="600">8 tokens</text>
-<circle class="s0" cx="262.4" cy="201.5" r="4"/><text class="t2" x="254.4" y="192.5" font-size="11.5" text-anchor="end">400 requests (about 4 months): 5,739</text>
+<rect class="bg" width="680" height="320"/>
+<text class="t1" x="20" y="32" font-size="17" font-weight="650">OpenPoke&#x27;s coordinator carries a roster that never stops growing</text>
+<text class="t2" x="20" y="54" font-size="12.5">Tokens the agent list adds to every coordinator call, as past requests pile up</text>
+<line class="grid" x1="64" x2="548" y1="270.0" y2="270.0"/><text class="t2" x="54" y="274.0" font-size="11.5" text-anchor="end">0k</text>
+<line class="grid" x1="64" x2="548" y1="204.0" y2="204.0"/><text class="t2" x="54" y="208.0" font-size="11.5" text-anchor="end">5k</text>
+<line class="grid" x1="64" x2="548" y1="138.0" y2="138.0"/><text class="t2" x="54" y="142.0" font-size="11.5" text-anchor="end">10k</text>
+<line class="grid" x1="64" x2="548" y1="72.0" y2="72.0"/><text class="t2" x="54" y="76.0" font-size="11.5" text-anchor="end">15k</text>
+<text class="t2" x="64.0" y="290" font-size="11.5" text-anchor="middle">0</text>
+<text class="t2" x="185.0" y="290" font-size="11.5" text-anchor="middle">250</text>
+<text class="t2" x="306.0" y="290" font-size="11.5" text-anchor="middle">500</text>
+<text class="t2" x="427.0" y="290" font-size="11.5" text-anchor="middle">750</text>
+<text class="t2" x="548.0" y="290" font-size="11.5" text-anchor="middle">1000</text>
+<text class="t2" x="306" y="310" font-size="12" text-anchor="middle">past requests</text>
+<polyline class="base" points="64.0,269.9 88.2,260.1 112.4,251.2 160.8,232.4 257.6,194.2 354.4,155.5 451.2,120.3 548.0,87.2" style="fill:none" stroke-width="2.5"/>
+<circle class="base" cx="548.0" cy="87.2" r="4.5"/><text class="t1" x="558.0" y="84.2" font-size="13" font-weight="650">OpenPoke</text><text class="t2" x="558.0" y="100.2" font-size="12">13,846 tokens</text>
+<polyline class="hi" points="64.0,269.9 88.2,269.9 112.4,269.9 160.8,269.9 257.6,269.9 354.4,269.9 451.2,269.9 548.0,269.9" style="fill:none" stroke-width="3"/>
+<circle class="hi" cx="548.0" cy="269.9" r="4.5"/><text class="t1" x="558.0" y="243.9" font-size="13" font-weight="650">This design</text><text class="t2" x="558.0" y="259.9" font-size="12">8 tokens</text>
 </svg>

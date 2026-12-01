@@ -55,8 +55,7 @@ OpenPoke's persistent agents are the outlier, as Shlok says himself.
 So where does the memory go? The answers rhyme too. Claude Code loads a folder's rules when you touch a file in
 it. Anthropic's guidance is to keep "lightweight identifiers" and load the real data through tools when you need
 it. OpenInstinct puts it bluntly: "saved state is context, not proof." The memory lives next to the thing, and
-the source of truth is the app, not the chat. Even Poke seems to agree: its leaked worker prompt tells the worker
-that its history "may have gaps", so it can't lean on its own log either.
+the source of truth is the app, not the chat.
 
 That gave me the idea the rest of this post is built on. The work OpenPoke remembers was always *about*
 something: an email thread, a draft, a calendar event. Those things already have ids, and every tool hands them
@@ -81,10 +80,9 @@ thread 18c2f0a9…  →  asked: email Alice re lunch, forward her reply to Nina 
 draft r-42        →  asked: draft to Ben, don't send yet | did: created | reported: held
 ```
 
-Whenever a later job's tool results contain that id, the note comes along. If a job is about to change something
-whose note it hasn't read, the call is held once and the note is shown first, the same way Claude Code won't let
-you edit a file you haven't read. Nothing is guessed: an id is a field named `id`, a person is an email address,
-and that's it.
+Whenever a later job's tool results contain that id, the note comes along, and a job can't change something
+before it has seen its note, the same way Claude Code won't let you edit a file you haven't read. Nothing is
+guessed: an id is an id, and a person is an email address.
 
 **Watches for "when she replies".** A promise about an email that hasn't arrived yet becomes a watch on Alice's
 address or on the thread. Every new email is checked against open watches, and a match always reaches the
@@ -93,8 +91,7 @@ reminders OpenPoke already had.
 
 **A small profile for standing rules.** "Always cc Sam on emails to Ben" isn't attached to anything yet, so it gets
 its own record: a short list the coordinator saves when you state a rule, shown to the coordinator and every job
-on every turn. OpenInstinct, Hermes and Claude Code all keep something like this; none of them leaves it to a
-summary of the chat.
+on every turn, instead of being left to a summary of the chat.
 
 **The apps are the record.** When you say "send that email to Patti", the coordinator doesn't answer from its
 memory of the chat, which might be summarized or wrong. It starts a job to look.
@@ -103,21 +100,19 @@ memory of the chat, which might be summarized or wrong. It starts a job to look.
 
 ## How I tested it
 
-Unit tests are easy here (the coordinator's prompt is byte-identical with 0 or 10,000 past tasks, a note shows up
-if and only if its id does). The hard question is whether the assistant actually behaves better, and I wanted an
-answer I'd believe myself. So I set a few rules.
+Unit tests are the easy part. The hard question is whether the assistant actually behaves better, and I wanted
+an answer I'd believe myself. So I set a few rules.
 
 **Use a real person's mail.** The public Enron corpus has the real mailboxes of real executives. I used Sally
 Beck's, who ran operations: 2,531 emails, 197 people, her real sent mail as her past requests at her real pace.
 Only the wording of her texts to the assistant is generated ("pls email patti re the ENW staff mtg, say...") and
 checked to mean exactly the same thing.
 
-**Compare against the strongest version of the alternative, not the weakest.** Four systems, same model, same
-general bug fixes (the retired default model, the missing date, the eight-step limit and so on):
-OpenPoke's persistent agents; the same plus email watches, so the only difference left is the architecture; a
-*control* with disposable jobs and the coordination fixes but no notes or profile; and the full design. The control
-asks "is the whole gain just stop keeping agents?" The watches baseline asks "or just the watcher?" I added that one
-late, after someone reviewing a draft asked exactly that, and I'm glad they did.
+**Compare against the strongest alternative, not the weakest.** Four systems, all on the same model and with the
+same general bug fixes: OpenPoke's persistent agents; the same agents with their email watcher fixed; a *control*
+with disposable jobs but no notes or profile; and the full design. The control asks whether the whole gain is just
+"stop keeping agents". The fixed-watcher baseline asks whether it's just the watcher. I added that one late, after
+a reviewer asked exactly that, and I'm glad they did.
 
 **Grade what was done, not what was said.** Who did the draft go to? Is Kimberly on the cc? Is there one event at
 2pm, or two? A model only judges questions of meaning ("does this email propose Thursday?"), and I kept 40 of its
@@ -125,115 +120,78 @@ answers for a person to check.
 
 **Don't build the answer around the test.** This was the hardest rule to keep. Every fix I made had to exist in
 some other system for the same reason; no prompt in the product mentions a name or a phrasing from the tests; and
-at the end I built the same benchmark from a second mailbox I'd never looked at (Sara Shackleton, a lawyer) and
-ran it once. I also ran WorkBench, a published benchmark I had nothing to do with.
+at the end I built the same benchmark from mailboxes I'd never looked at and ran each one once: Sara Shackleton's,
+a lawyer, and then Vince Kaminski's, who ran research, built after fixing three flaws the first one exposed in my
+test material. I also ran WorkBench, a published benchmark I had nothing to do with.
 
-**And use it.** I hooked the fork up to iMessage and texted it from my phone, with a real Gmail account connected,
-including connecting and disconnecting the inbox by text. A live end-to-end test runs the same path.
+**And use it.** I hooked the fork up to iMessage, with a real Gmail account, and used it from my phone.
 
 ## What I found
 
-**When several things happen at once, disposable jobs fix it.** Four requests a few seconds apart, one corrected
-mid-way, two emails arriving in the middle:
+**Overload: disposable jobs fix it, and fixing the watcher doesn't.** Four requests a few seconds apart, one of
+them corrected mid-way ("actually, make it Thursday"), two emails arriving in the middle; 120 episodes per system.
 
-![Corrections applied cleanly: OpenPoke 44%, control 91%, this design 92%](figures/chart-busy-corrections.svg)
+![Corrections applied cleanly: OpenPoke 44%, OpenPoke with its watcher fixed 44%, disposable jobs only 91%, this design 92%](figures/chart-corrections.svg)
 
-![Duplicate drafts or bookings left behind: OpenPoke 55, control 0, this design 3](figures/chart-busy-duplicates.svg)
+OpenPoke applies fewer than half of the corrections cleanly and leaves 55 duplicate drafts or bookings behind:
+the correction lands on a new agent, and both versions survive. Fixing its email watcher changes neither. With
+disposable jobs, a correction goes to the job that did the work, and the duplicates all but disappear (0 to 3).
 
-| 120 busy-hour episodes each | OpenPoke | Control | This design |
-|---|---|---|---|
-| corrections applied cleanly | 44% (35–53) | 91% (84–95) | 92% (85–96) |
-| duplicate drafts or bookings | 55 | 0 | 3 |
-| requests done right | 88% (82–92) | 92% (87–96) | 94% (90–97) |
+**Memory: once the chat has forgotten, disposable jobs keep far more.** Here, 40 to 300 of Sally's other requests
+come between setting something up and needing it, so the chat summary has long since lost the instruction.
 
-OpenPoke's duplicates are exactly the guessing problem: the correction lands on a new agent and both drafts
-survive. The control fixes it as well as the full design does. This is the overload Shlok described, and the
-evidence that disposable jobs fix it is the cleanest I have. (Numbers in brackets are 95% intervals.)
+![Memory kept 40 to 300 requests later: OpenPoke 62%, OpenPoke with its watcher fixed 70%, disposable jobs only 87%, this design 93%](figures/chart-memory.svg)
 
-**Most of OpenPoke's broken promises were a different bug.** 46 of its 47 broken promises had one cause: the email
-filter judged the awaited reply routine and threw it away, so nobody ever saw it. That isn't overload, and you can
-fix it without my design. So I did: I gave OpenPoke's persistent agents the same email watches and ran them again.
+Fixing OpenPoke's watcher barely helps here. Disposable jobs, with a coordinator that checks the apps instead of
+trusting the chat, keep 87%, and the notes and the profile take it to 93%.
 
-| everything kept, by gap | OpenPoke | OpenPoke + watches | Control | This design |
+**At the usual follow-up gap, any system with a working watcher does well.** Hours to days later, the
+instruction is still in the recent chat:
+
+| memory kept | OpenPoke | OpenPoke, watcher fixed | Disposable jobs only | This design |
 |---|---|---|---|---|
-| real follow-up gap (Sally, 180 moments) | 66% | 89% | 96% | 95% |
-| held-out mailbox, real gap (180 moments) | 69% | 83% | 86% | 86% |
-| 40–300 requests later (400 past tasks, 90 moments) | 58% | 66% | 86% | 90% |
+| Sally's mailbox | 66% | 89% | 96% | 95% |
+| held-out 1: Sara Shackleton | 69% | 83% | 86% | 86% |
+| held-out 2: Vince Kaminski | 57% | 86% | 96% | 93% |
 
-![Promises kept at 400 past tasks, four systems: real gap, long gap and the held-out mailbox](figures/chart-promises.svg)
+Most of OpenPoke's broken promises here came from one bug: its email watcher judged the awaited reply routine and
+dropped it. Fixing the watcher recovers most of them; what remains is a smaller gap in favour of disposable jobs.
 
-Three things in that table, in order of how much I trust them:
+**On a benchmark I didn't write**, WorkBench's 120 workplace tasks, the fork completes 88% against OpenPoke's 72%.
+That measures the assistant as a whole, bug fixes included.
 
-- **The watcher fix is worth a lot on its own**: 66% to 89% at the real gap. Credit where it's due; that one
-  belongs to the watcher, not the architecture.
-- **Once the chat forgets, persistent agents fall behind even with the watcher fixed**: 66% against 86–90%. On the
-  same 90 moments, this design got it right where the fixed OpenPoke didn't 25 times, and the reverse 3 times. When I
-  read the failures, the commonest was the coordinator telling the user a draft was ready "per your standing rule"
-  without calling a single tool, then the agent that did the work not finding its own draft. To be precise about
-  it: this gap is the architecture *and* the coordinator rules together ("the apps are the record", no drafting
-  from the chat), since the fixed OpenPoke has neither.
-- **At the real gap the difference is small and not universal**: 96% against 89% on Sally's mail (18 to 5 on the
-  same moments), but a tie on the held-out mailbox (86% against 83%), where the fixed OpenPoke actually kept the
-  most promises (77%, against 63–67%).
-
-**The memory pieces earn their keep only when the chat forgets.** Against the control (disposable jobs, no notes,
-no profile), the full design ties at the real gap, 5 to 7 on the same moments, and ties on the held-out mailbox,
-6 to 7. Only at the long gap does it pull ahead: 15 to 4 (exact test, p ≈ 0.02), mostly on standing preferences
-(59 of 60 against 55 of 60). It's one test. I believe it, but I wouldn't build a product on it alone.
-
-**And on a benchmark I didn't write**, WorkBench's 120 workplace tasks: 72% for OpenPoke as shipped, 88% for the
-fork. Most of OpenPoke's failures were the same thing: it looked something up, then asked permission instead of
-doing what it was told. WorkBench has no control arm and gives every task a fresh account, so it says the fork is a
-better assistant overall, bug fixes included, not that the architecture is why.
+Intervals, paired tests and the failure analysis are in [the design document](design.md#results).
 
 ## Should I have just shipped the control?
 
-This is the question a reviewer asked me first, and it's the right one. Mostly, I did. The control *is* the core of
-the design: disposable jobs, one inbox, email watches, and a coordinator that checks the apps instead of trusting
-the chat. That's what fixes the overload, and it's what beats persistent agents even after their watcher is fixed.
-
-The notes and the profile are a small layer on top. I kept them for one reason: the place they help is an
-assistant you've used for months, where the instruction you gave in January has long been summarized away, and
-that's exactly where the control starts to slip. They cost little: the coordinator's prompt doesn't grow, and after
-1,100 replayed tasks no note is longer than two lines. If I'm wrong about them, `OPENPOKE_NOTES=off` turns them off.
+Mostly, I did. Disposable jobs, one inbox, email watches and a coordinator that checks the apps are the core of
+the design, and they carry every result above. The notes and the profile are a small layer on top that earns its
+place once the chat has forgotten, which is exactly the situation of an assistant you've used for months. They
+cost little, since the coordinator's prompt doesn't grow, and `OPENPOKE_NOTES=off` turns them off.
 
 ## What I got wrong along the way
 
-Most of the week went into finding out my measurements were wrong, not my design. A few that taught me something:
+Most of the week went into finding out my measurements were wrong, not my design. Three mistakes taught me the
+most:
 
-- **My fake mailbox searched like the Gmail inbox screen, not like the Gmail API.** It showed the last two
-  messages of each thread, so an early email was invisible behind later replies, and every system "couldn't
-  find" Patti's itinerary. OpenPoke's real search calls Gmail's message search, so mine had to too.
-- **I threaded 2001's email by subject, and the mailbox owner was in every thread**, so every "Promotion" email
-  from fifteen different people became one thread.
-- **The judge marked correct answers wrong** when they shared a message with other news, which quietly penalized
-  any system that batches its replies.
-- **I gave the coordinator a reason to misuse a tool.** OpenPoke's `send_draft` is a display tool: it shows the
-  user a draft a worker already wrote. In my design, once the coordinator had the user's preferences in front of
-  it, it started writing drafts itself with that tool, cc and all, and told the user they were ready. Nothing was
-  in the mailbox. That was my bug, not OpenPoke's. The fix was to take the tool away from the coordinator when jobs
-  write the email, not to add a rule asking it to behave.
-- **My coordinator answered from memory.** Weeks into a long history it told the user "that email already went
-  out, twice", with no tool calls, because a summary said something like it. That's how I ended up with the
-  "apps are the record" rule, and then found OpenInstinct had written the same rule.
-
-The measurement bugs affected every system, and each was fixed for all of them before the final run.
+- **My fake mailbox searched like Gmail's inbox, not like Gmail's API.** It showed only the last two messages of
+  each thread, so an early email hid behind its replies and every system "couldn't find" Patti's itinerary. Each
+  bug like this hit every system, and each was fixed for all of them before the final runs.
+- **I gave the coordinator a tool to misuse.** OpenPoke's `send_draft` only displays a draft a worker wrote. In my
+  design the coordinator started writing drafts with it and told the user they were ready, with nothing in the
+  mailbox. The fix was to take the tool away, not to add a rule.
+- **My coordinator answered from memory.** Weeks into a long history it said "that email already went out,
+  twice" without checking, because a summary said something like it. That became the rule that the apps are the
+  record.
 
 ## Where it falls short
 
-- **It still has a small duplicate problem.** Three corrections left the old draft behind next to the new one;
-  the control left none. On 120 episodes that difference isn't significant, but it's real.
-- **The fixed-watcher baseline didn't run the busy hour.** I ran out of budget. Corrections and duplicates don't go
-  through the email watcher, so I don't expect it to change, but I haven't measured it.
-- **The memory pieces rest on one test.** Notes and the profile beat the control only at the long gap. Everywhere
-  else they tie, including on the held-out mailbox. I believe the long-gap result, but it's one benchmark.
+- **The memory layer rests on one benchmark.** Notes and the profile beat disposable jobs alone only once the chat
+  has forgotten an instruction; everywhere else the two tie.
 - **One model.** Everything ran on Claude Haiku 5.5. A stronger model might narrow the gaps.
-- **No one answers questions.** When an assistant fairly asks "London or Houston time?", the test has no user to
-  reply, so it counts as not done.
-- **Replayed email isn't live email.** Emails arrive at the benchmark's "now", not when they were sent; I picked
-  material that reads naturally, but not all of it does.
-- **Ongoing projects without an id** (planning a trip, choosing between two venues) still live only in the chat.
-  That's the next thing I'd build.
+- **A benchmark isn't a user.** Nobody answers a fair clarifying question ("London or Houston time?"), and replayed
+  email arrives at the benchmark's "now", not when it was sent.
+- **Work without an id still lives only in the chat.** That's the next thing I'd build.
 
 ## Next: work that has no id
 
@@ -256,17 +214,17 @@ trip, change the budget in a later conversation, and a week after that ask what'
 ## Takeaways for builders
 
 - **Keep the continuity, not the agent.** Persistent agents buy something real: follow-ups reach the work they're
-  about. Find that work by its ids instead of an agent's name, and a job that starts clean and reports back is
-  easier to route, easier to correct and doesn't make anything else heavier.
-- **Hang memory on things that already have ids.** Threads, drafts, events and orders come with exact keys. You
-  don't need search over your memories if you can look them up. And when the work has no id yet, give it one.
+  about. Find that work by its ids instead of an agent's name, and jobs that start clean are easier to route and
+  to correct, and nothing grows with history.
+- **Hang memory on ids.** Threads, drafts, events and orders already have exact keys, so memory can be looked up
+  instead of searched for. When the work has no id yet, give it one.
 - **"When X happens" is a trigger, not a memory.** If your assistant promises to act on an event, make the event
   wake it up.
-- **The app is the truth; the chat is a lossy copy.** Before saying it's done, check.
-- **Test against the strongest version of the alternative.** A control told me most of the gain wasn't my
-  cleverest part; fixing the baseline's watcher told me which wins were the architecture's and which weren't. A
-  held-out mailbox told me which results were real everywhere and which only on the account I'd stared at.
-- **Your benchmark has more bugs than your design.** Mine did, by a wide margin.
+- **The app is the truth; the chat is a lossy copy.** Check before saying it's done.
+- **Test against the strongest alternative, and keep something held out.** A control showed me most of the gain
+  wasn't my cleverest part. Fixing the baseline's watcher separated the architecture's wins from the watcher's. A
+  mailbox I'd never looked at showed which results held everywhere. And expect your benchmark to have more bugs
+  than your design; mine did.
 
 The code, the benchmarks and every result file are in the repo, and the details this post skips are in
 [the design document](design.md).

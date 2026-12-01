@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 262" role="img" aria-label="Disposable jobs apply corrections; persistent agents miss half">
+<title>Disposable jobs apply corrections; persistent agents miss half</title><desc>OpenPoke: 44%; OpenPoke, watcher fixed: 44%; Disposable jobs only: 91%; This design: 92%</desc>
+<style>
+  .bg{fill:#fdfdfc} .t1{fill:#1c1c1a} .t2{fill:#6b6b66} .grid{stroke:#ececea} .axis{stroke:#cfcfcb}
+  .base{fill:#c9c9c4;stroke:#c9c9c4} .hi{fill:#1f6fd1;stroke:#1f6fd1}
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#161615} .t1{fill:#ecebe6} .t2{fill:#9b9a94} .grid{stroke:#2b2b29} .axis{stroke:#44443f}
+    .base{fill:#5a5a55;stroke:#5a5a55} .hi{fill:#4b93ec;stroke:#4b93ec}
+  }
+</style>
+<rect class="bg" width="680" height="262"/>
+<text class="t1" x="20" y="32" font-size="17" font-weight="650">Disposable jobs apply corrections; persistent agents miss half</text>
+<text class="t2" x="20" y="54" font-size="12.5">How often a correction sent mid-task (&quot;make it Thursday&quot;) was applied cleanly, out of 120 busy hours</text>
+<line class="grid" x1="190.0" x2="190.0" y1="70" y2="222"/><text class="t2" x="190.0" y="240" font-size="11.5" text-anchor="middle">0%</text>
+<line class="grid" x1="296.5" x2="296.5" y1="70" y2="222"/><text class="t2" x="296.5" y="240" font-size="11.5" text-anchor="middle">25%</text>
+<line class="grid" x1="403.0" x2="403.0" y1="70" y2="222"/><text class="t2" x="403.0" y="240" font-size="11.5" text-anchor="middle">50%</text>
+<line class="grid" x1="509.5" x2="509.5" y1="70" y2="222"/><text class="t2" x="509.5" y="240" font-size="11.5" text-anchor="middle">75%</text>
+<line class="grid" x1="616.0" x2="616.0" y1="70" y2="222"/><text class="t2" x="616.0" y="240" font-size="11.5" text-anchor="middle">100%</text>
+<text class="t1" x="176" y="94.0" font-size="13.5" text-anchor="end">OpenPoke</text>
+<path class="base" d="M190,76 H371.3888888888889 Q375.3888888888889,76 375.3888888888889,80 V98 Q375.3888888888889,102 371.3888888888889,102 H190 Z"/>
+<text class="t1" x="383.4" y="94.0" font-size="13.5">44%</text>
+<text class="t1" x="176" y="132.0" font-size="13.5" text-anchor="end">OpenPoke, watcher fixed</text>
+<path class="base" d="M190,114 H375.3333333333333 Q379.3333333333333,114 379.3333333333333,118 V136 Q379.3333333333333,140 375.3333333333333,140 H190 Z"/>
+<text class="t1" x="387.3" y="132.0" font-size="13.5">44%</text>
+<text class="t1" x="176" y="170.0" font-size="13.5" text-anchor="end">Disposable jobs only</text>
+<path class="base" d="M190,152 H572.5555555555557 Q576.5555555555557,152 576.5555555555557,156 V174 Q576.5555555555557,178 572.5555555555557,178 H190 Z"/>
+<text class="t1" x="584.6" y="170.0" font-size="13.5">91%</text>
+<text class="t1" x="176" y="208.0" font-size="13.5" text-anchor="end" font-weight="650">This design</text>
+<path class="hi" d="M190,190 H576.5 Q580.5,190 580.5,194 V212 Q580.5,216 576.5,216 H190 Z"/>
+<text class="t1" x="588.5" y="208.0" font-size="13.5" font-weight="650">92%</text>
+<line class="axis" x1="190" x2="190" y1="70" y2="222"/>
+</svg>

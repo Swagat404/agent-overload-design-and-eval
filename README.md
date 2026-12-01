@@ -27,26 +27,27 @@ OpenPoke against this design, both on Claude Haiku 5.5:
 | Corrections applied cleanly when several jobs run at once | 44% | 92% |
 | Duplicate drafts or bookings left behind, in 120 busy episodes | 55 | 3 |
 | Memory kept at the real follow-up gap | 66% | 95% |
-| Memory kept after 40–300 other requests | 58% | 90% |
-| Memory kept on a held-out mailbox | 69% | 86% |
+| Memory kept after 40–300 other requests | 62% | 93% |
+| Memory kept on two held-out mailboxes, never looked at during development | 69% / 57% | 86% / 93% |
 | WorkBench tasks done correctly | 72% | 88% |
 
 **Where the gain comes from.** Two ablations separate the pieces: OpenPoke with only its email watcher fixed, and
-disposable jobs without notes or the user profile. Memory kept:
+disposable jobs without notes or the user profile.
 
 | | OpenPoke, watcher fixed | Disposable jobs only | This design |
 |---|---:|---:|---:|
-| Real follow-up gap | 89% | 96% | 95% |
-| Held-out mailbox | 83% | 86% | 86% |
-| After 40–300 other requests | 66% | 86% | 90% |
+| Corrections applied cleanly | 44% | 91% | 92% |
+| Duplicate drafts or bookings | 57 | 0 | 3 |
+| Memory kept, real follow-up gap | 89% | 96% | 95% |
+| Memory kept, after 40–300 other requests | 70% | 87% | 93% |
 
-- **Disposable jobs fix the overload itself**: the roster, misrouted corrections and duplicates.
-- **Fixing OpenPoke's email watcher recovers most of its lost promises**, but once the chat has forgotten an
-  instruction, persistent agents still fall behind.
-- **Notes and the profile matter only after the chat has forgotten**; elsewhere they tie with disposable jobs alone.
+- **Disposable jobs fix the overload itself.** Fixing OpenPoke's watcher doesn't: corrections stay at 44%.
+- **Fixing the watcher recovers OpenPoke's lost promises at the usual gap**, but once the chat has forgotten an
+  instruction, persistent agents still fall far behind.
+- **Notes and the profile matter once the chat has forgotten**; at the usual gap they tie with disposable jobs alone.
 
-Intervals, paired tests and per-kind results are in [SUMMARY.md](evals/bench/results/SUMMARY.md); how it was
-tested, and its limits, in [the design document](docs/design.md#how-it-was-tested).
+Per-mailbox results, intervals and paired tests are in [SUMMARY.md](evals/bench/results/SUMMARY.md);
+how it was tested, and its limits, in [the design document](docs/design.md#how-it-was-tested).
 
 ## Reproduce
 

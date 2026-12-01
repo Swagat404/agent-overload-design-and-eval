@@ -14,8 +14,8 @@ work by the exact ids it touched, not by an agent's name.
 | piece | what it fixes | evidence | in the control? |
 |---|---|---|---|
 | disposable jobs, one inbox, corrections by job id | the roster, routing guesses, lost corrections, duplicates | busy hour: corrections 44% → 91%, duplicates 55 → 0 | yes |
-| email watches | promises lost because the watcher dropped the awaited email | OpenPoke 66% → 89% with watches alone (real gap) | yes |
-| coordinator rules: the apps are the record; done only when a job says so | answering from a summarized chat, drafts that were never made | with watches on both, jobs + rules beat persistent agents once the chat forgets: 86–90% vs 66% | yes |
+| email watches | promises lost because the watcher dropped the awaited email | OpenPoke 66% → 89% with watches alone (real gap); no effect on corrections (44% → 44%) | yes |
+| coordinator rules: the apps are the record; done only when a job says so | answering from a summarized chat, drafts that were never made | with watches on both, jobs + rules beat persistent agents once the chat forgets: 87–93% vs 70% | yes |
 | notes on ids, user profile | memory after the instruction has been summarized away | vs the control: 15 to 4 at the long gap; ties everywhere else | no |
 
 ## Where the overload comes from
@@ -284,66 +284,69 @@ this design.
 
 ![busy hour](../evals/bench/results/busy.svg)
 
-| 120 episodes per system | OpenPoke | Disposable jobs | **This design** |
-|---|---|---|---|
-| corrections applied cleanly | 44% (35–53) | 91% (84–95) | **92%** (85–96) |
-| duplicate drafts or bookings | 55 | 0 | 3 |
-| requests done right | 88% (82–92) | 92% (87–96) | **94%** (90–97) |
-| emails told exactly once (of those the watcher passed on) | 60% (48–71) | 77% (65–86) | 70% (58–80) |
-| median seconds to answer, 400 tasks, 4 jobs at once | 39 | 26 | 30 |
+| 120 episodes per system | OpenPoke | OpenPoke + watches | Disposable jobs | **This design** |
+|---|---|---|---|---|
+| corrections applied cleanly | 44% (35–53) | 44% (35–54) | 91% (84–95) | **92%** (85–96) |
+| duplicate drafts or bookings | 55 | 57 | 0 | 3 |
+| requests done right | 88% (82–92) | 91% (85–94) | 92% (87–96) | **94%** (90–97) |
+| emails told exactly once (of those the watcher passed on) | 60% (48–71) | 61% (49–72) | 77% (65–86) | 70% (58–80) |
+| median seconds to answer, 400 tasks, 4 jobs at once | 39 | 41 | 26 | 30 |
 
 This is where overload is easiest to see. Upstream sends "actually make it Thursday" to a new or wrong agent and
-leaves both versions behind: 55 duplicates, and fewer than half of corrections applied cleanly. The fix is
-coordination, not memory, so the control does as well as this design. Our three duplicates are real: the corrected
-draft was made but the old one wasn't removed. The watches baseline was not run here (budget); corrections and
-duplicates don't pass through the email watcher.
+leaves both versions behind: 55 duplicates, and fewer than half of corrections applied cleanly. Fixing its watcher
+changes nothing here. The fix is coordination, not memory, so the control does as well as this design. Our three
+duplicates are real: the corrected draft was made but the old one wasn't removed.
 
 ### Over time: memory across the gap, four systems
 
 | everything kept | OpenPoke | OpenPoke + watches | Disposable jobs | **This design** |
 |---|---|---|---|---|
 | real follow-up gap, Sally (180 moments each) | 66% (58–72) | 89% (83–93) | 96% (92–98) | **95%** (91–97) |
-| held-out mailbox, real gap (180 each) | 69% (62–76) | 83% (77–88) | 86% (80–90) | **86%** (80–90) |
-| long gap, 400 past tasks (90 each) | 58% (47–67) | 66% (55–75) | 86% (77–91) | **90%** (82–95) |
+| long gap: 40–300 requests later (180 each) | 62% (55–69) | 70% (63–76) | 87% (81–91) | **93%** (88–96) |
+| held-out mailbox 1, real gap (180 each) | 69% (62–76) | 83% (77–88) | 86% (80–90) | **86%** (80–90) |
+| held-out mailbox 2, real gap (180 each) | 57% (50–64) | 86% (80–90) | 96% (91–98) | **93%** (89–96) |
 
 Per kind (promises / its own work / preferences), at 400 past tasks:
 
 | | OpenPoke | OpenPoke + watches | Disposable jobs | **This design** |
 |---|---|---|---|---|
 | real gap, Sally | 20 / 90 / 83% | 87 / 97 / 90% | 97 / 100 / 97% | 93 / 93 / 97% |
-| held-out, real gap | 33 / 73 / 97% | 77 / 77 / 93% | 63 / 100 / 97% | 67 / 93 / 93% |
 | long gap | 10 / 87 / 77% | 73 / 73 / 50% | 83 / 80 / 93% | 93 / 80 / 97% |
+| held-out 1, real gap | 33 / 73 / 97% | 77 / 77 / 93% | 63 / 100 / 97% | 67 / 93 / 93% |
 
-Paired, on the same moments:
+Paired, on the same moments (only the first right against only the second; exact McNemar test):
 
-| | real gap, Sally | held-out | long gap |
-|---|---|---|---|
-| OpenPoke + watches vs OpenPoke | 48 vs 6 (p < 0.001) | 32 vs 7 (p < 0.001) | 23 vs 16 (p = 0.34) |
-| disposable jobs vs OpenPoke + watches | 18 vs 5 (p = 0.011) | 17 vs 12 (p = 0.46) | 23 vs 5 (p < 0.001) |
-| this design vs OpenPoke + watches | 18 vs 7 (p = 0.043) | 13 vs 9 (p = 0.52) | 25 vs 3 (p < 0.001) |
-| this design vs disposable jobs | 5 vs 7 (p = 0.77) | 6 vs 7 (p = 1) | 15 vs 4 (p = 0.019) |
+| | real gap, Sally | long gap | held-out 1 | held-out 2 |
+|---|---|---|---|---|
+| OpenPoke + watches vs OpenPoke | 48 vs 6 (p < 0.001) | 44 vs 30 (p = 0.13) | 32 vs 7 (p < 0.001) | 64 vs 12 (p < 0.001) |
+| disposable jobs vs OpenPoke + watches | 18 vs 5 (p = 0.011) | 42 vs 12 (p < 0.001) | 17 vs 12 (p = 0.46) | 24 vs 7 (p = 0.003) |
+| this design vs OpenPoke + watches | 18 vs 7 (p = 0.043) | 46 vs 5 (p < 0.001) | 13 vs 9 (p = 0.52) | 23 vs 10 (p = 0.035) |
+| this design vs disposable jobs | 5 vs 7 (p = 0.77) | 15 vs 4 (p = 0.019) | 6 vs 7 (p = 1) | 5 vs 9 (p = 0.42) |
 
-What this says, in order of confidence:
+What this says:
 
-1. **The watcher fix is worth a lot by itself.** 46 of upstream's 47 broken promises at the real gap were its
-   watcher judging the awaited reply routine and dropping it; with watches, upstream goes from 66% to 89%. That
-   gain belongs to the watcher, and upstream could take it without this design.
-2. **Once the chat forgets, persistent agents fall behind even with the watcher fixed** (66% against 86–90%).
-   Reading the 31 failures: 11 are the coordinator saying a draft is ready "per your standing rule" with no tool
-   call at all (upstream's `send_draft` shows text; nothing reaches the mailbox), and 8 are work the agent couldn't
-   find again. The fixed baseline has neither disposable jobs nor the coordinator rules, so this gap is the two
-   together; they were not tested apart.
-3. **At the real gap the advantage is small and not universal**: significant on Sally's mailbox, a tie on the
-   held-out one.
-4. **Notes and the profile help only after the chat has forgotten**: 15 to 4 against the control at the long gap,
-   mostly standing preferences (59 of 60 against 55 of 60), and ties at the real gap and on the held-out mailbox.
-   One benchmark supports them.
+1. **The watcher fix is worth a lot at the usual gap, and little after it.** 46 of upstream's 47 broken promises at
+   the real gap were its watcher judging the awaited reply routine and dropping it; with watches, upstream goes
+   from 66% to 89%. Once the chat has forgotten, it only goes from 62% to 70%.
+2. **Once the chat forgets, persistent agents fall far behind even with the watcher fixed** (70% against 87–93%).
+   The commonest failure is the coordinator saying a draft is ready "per your standing rule" with no tool call at
+   all (upstream's `send_draft` shows text; nothing reaches the mailbox), then work the agent can't find again.
+   The fixed baseline has neither disposable jobs nor the coordinator rules, so this gap is the two together.
+3. **Notes and the profile help after the chat has forgotten**: 15 to 4 against the control at the long gap,
+   mostly standing preferences (59 of 60 against 55 of 60); they tie at the real gap and on both held-out mailboxes.
+   Where this design loses to the control, the commonest cause is caution: when the awaited email arrives, its
+   memory of earlier work makes it doubt this is the right one, so it asks instead of acting.
 
-The held-out account (Sara Shackleton, an Enron lawyer: 5,206 emails, 259 contacts) was never looked at while the
-design or the benchmark was developed, has its "now" set by a fixed rule, and was run once per system. Two of its
-thirty moments turned out to be flawed material and fail for every system: a meeting email that is an FYI rather
-than an invitation, and an instruction whose quoted email ("we're waiting for Teresa") the casual rewrite blended
-into "when she replies", so "she" reads as the wrong person. They were left in.
+**Held-out mailboxes.** Each was never looked at while the design or the benchmark was developed, had its "now" set
+by a fixed rule, and was run once per system. Mailbox 1 is Sara Shackleton's (an Enron lawyer: 5,206 emails, 259
+contacts). Three of its thirty moments turned out to be flawed material: a meeting email that is an FYI rather than
+an invitation; an instruction whose rewrite turned "when Diane replies" into "when she replies" right after naming
+Teresa; and an invitation at "16:00 GMT" whose answer key ignored the time zone (10:00 in Houston). They were left
+in. Without them, for every system, promises kept are 48% / 90% / 93% / 98% and everything kept 76% / 89% / 96% /
+94%. The three flaws were fixed in the material builders (`realworld/meetings.py`, `realworld/texts.py`), and
+mailbox 2 was built with the fixed builders: Vince Kaminski's (5,485 emails, 326 contacts), chosen by the rule in
+`realworld/pick_heldout.py` (the unused mailbox with the most sent mail that supplies every moment). On it the
+order is the same as on the development mailbox: 57% / 86% / 96% / 93%.
 
 ### Independent benchmark: WorkBench
 
@@ -391,14 +394,14 @@ them and the comparison still isolates the architecture.
 | A job's notes file was rewritten in full on every change | `notes.py` | An append-only log, replayed on start |
 | Not fixed: sends have no idempotency key, so a send cut off mid-call could in principle go out twice | the Gmail API has none for drafts | Flagged, and mitigated: a cut-off call is marked "may or may not have run" so the job checks first |
 | Not fixed: notes are kept forever | no retention policy | Flagged: a product decision (clearing the chat clears them) |
+| Not fixed: compaction runs after a turn, so a chat backlog far past the trigger (only possible if something writes to the log outside the server) is sent to the model whole before it is folded | seen live: a test wrote 6,500 messages into the running assistant's log, and its next turn exceeded the model's context | The tests were isolated (each now gets its own working memory). Flagged: the fix is to compact before building a prompt whenever the backlog is over budget |
 | Not fixed: jobs don't survive a server restart | upstream behaviour | Flagged only: real, but not agent overload |
 
 ## Limits
 
 - **One model (Haiku 5.5) for every system.** A stronger model may narrow or widen the gaps.
 - **The notes and the profile rest on one benchmark** (the long gap). They tie with the control everywhere else.
-- **The watches baseline is partial**: it ran the real gap, the held-out mailbox and the long gap at 400 tasks, not
-  the busy hour or the long gap at 50 tasks, and it was added after the freeze (`evals/bench/results/FROZEN.md`).
+- **The watches baseline and held-out mailbox 2 were added after the freeze** (`evals/bench/results/FROZEN.md`).
 - **Jobs and the coordinator rules were not tested apart** on persistent agents.
 - **No simulated user.** When a system asks a fair clarifying question ("London or Houston time?", "which Cara
   White?"), nobody answers, so the item counts as not done. Measured: upstream asked about time zones in 21
