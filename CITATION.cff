@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Agent overload: design and evaluation"
+abstract: >-
+  A redesign of the OpenPoke multi-agent assistant that removes agent overload (a roster of persistent
+  sub-agents that grows with every task) by making workers disposable and keeping memory on the ids of the
+  things work touched, evaluated against the original, a disposable-jobs control and a fixed-watcher baseline
+  on real mailboxes from the public Enron corpus, a held-out mailbox and WorkBench.
+authors:
+  - family-names: Bhowmik
+    given-names: Swagat
+repository-code: "https://github.com/Swagat404/agent-overload-design-and-eval"
+license: MIT
+date-released: "2026-12-01"
+keywords:
+  - multi-agent systems
+  - LLM agents
+  - agent memory
+  - evaluation
+references:
+  - type: software
+    title: OpenPoke
+    authors:
+      - family-names: Khemani
+        given-names: Shlok
+    repository-code: "https://github.com/shlokkhemani/OpenPoke"
+    license: MIT
