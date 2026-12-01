@@ -188,7 +188,8 @@ them corrected mid-way (&ldquo;actually, make it Thursday&rdquo;), two emails ar
 <figure><img loading="lazy" alt="Corrections applied cleanly: OpenPoke 44%, OpenPoke with its watcher fixed 44%, disposable jobs only 91%, this design 92%" src="figures/chart-corrections.svg" /></figure>
 <p>OpenPoke applies fewer than half of the corrections cleanly and leaves 55 duplicate drafts or bookings behind:
 the correction lands on a new agent, and both versions survive. Fixing its email watcher changes neither. With
-disposable jobs, a correction goes to the job that did the work, and the duplicates all but disappear (0 to 3).</p>
+disposable jobs, a correction goes to the job that did the work, and the duplicates all but disappear (0 to 3).
+This is routing, not memory: the control, which has no notes, gets 91%.</p>
 <p><strong>Memory: once the chat has forgotten, disposable jobs keep far more.</strong> Here, 40 to 300 of Sally&rsquo;s other requests
 come between setting something up and needing it, so the chat summary has long since lost the instruction.</p>
 <figure><img loading="lazy" alt="Memory kept 40 to 300 requests later: OpenPoke 62%, OpenPoke with its watcher fixed 70%, disposable jobs only 87%, this design 93%" src="figures/chart-memory.svg" /></figure>
@@ -263,7 +264,7 @@ most:</p>
 <h2 id="where-it-falls-short">Where it falls short</h2>
 <ul>
 <li><strong>The memory layer rests on one benchmark.</strong> Notes and the profile beat disposable jobs alone only once the chat
-  has forgotten an instruction (15 moments to 4). Everywhere else the control ties or is slightly ahead, as on
+  has forgotten an instruction (15 moments to 4, p ≈ 0.02, not corrected for multiple comparisons). Everywhere else the control ties or is slightly ahead, as on
   telling the user about each email exactly once (77% against 70%).</li>
 <li><strong>One model.</strong> Everything ran on Claude Haiku 5.5. A stronger model might narrow the gaps.</li>
 <li><strong>A benchmark isn&rsquo;t a user.</strong> Nobody answers a fair clarifying question (&ldquo;London or Houston time?&rdquo;), and replayed
@@ -271,11 +272,19 @@ most:</p>
 <li><strong>Work without an id still lives only in the chat.</strong> That&rsquo;s the next thing I&rsquo;d build.</li>
 </ul>
 <h2 id="next-work-that-has-no-id">Next: work that has no id</h2>
-<p>Some work never touches anything with an id: &ldquo;help me plan the Lisbon trip&rdquo; runs over weeks of conversations with
-no thread or event to hang it on, so today it lives only in the chat. The next step is to give it an id of its
-own: a small record per undertaking (&ldquo;lisbon-trip&rdquo;) with the goal, decisions so far, the next step and the ids of
-what it found, handed to any job that works on it, the way notes are. It isn&rsquo;t built or measured yet; the design
-is in <a href="https://github.com/Swagat404/agent-overload-design-and-eval/blob/main/docs/design.md#future-work-undertakings-without-an-id">the design document</a>.</p>
+<p>Everything above leans on ids, and most of what an assistant does has them. Some work doesn&rsquo;t. &ldquo;Help me plan the
+Lisbon trip&rdquo; or &ldquo;help me choose between the two venues&rdquo; runs over weeks and many conversations, and there&rsquo;s no
+thread or event to hang it on. Today it lives only in the chat, and the chat forgets.</p>
+<p>The fix is to give that work an id of its own. When you start something like that, the assistant opens a small
+record for it under a short name (&ldquo;lisbon-trip&rdquo;): the goal, the decisions so far, including what you ruled out,
+the one open next step, and the exact ids of what it found along the way, such as the email with the hotel quote
+or the event for the flight. A job working on the trip is handed that id, so the record reaches it the way notes
+do. The coordinator sees only the few records still open, newest first; finished ones are marked done and drop
+out of view, so they don&rsquo;t grow back into a roster.</p>
+<p>Two rules keep it honest. The record is a summary, not permission: writing down &ldquo;book the 9am train&rdquo; books
+nothing, and the apps are still checked before anything is called done. And only real undertakings get one; &ldquo;what
+time is it in Lisbon?&rdquo; shouldn&rsquo;t. I haven&rsquo;t built or measured this. The first test I&rsquo;d write: start planning a
+trip, change the budget in a later conversation, and a week after that ask what&rsquo;s still undecided.</p>
 <h2 id="takeaways-for-builders">Takeaways for builders</h2>
 <ul>
 <li><strong>Keep the continuity, not the agent.</strong> Persistent agents buy something real: follow-ups reach the work they&rsquo;re
