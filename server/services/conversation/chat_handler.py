@@ -31,6 +31,15 @@ async def handle_chat_request(payload: ChatRequest) -> Union[PlainTextResponse, 
 
     logger.info("chat request", extra={"message_length": len(user_content)})
 
+    from ...config import get_settings
+
+    if get_settings().stateless:
+        from ...agents.hub import get_inbox
+        from ...agents.interaction_agent.inbox import Event
+
+        await get_inbox().post(Event("user", user_content))
+        return PlainTextResponse("", status_code=status.HTTP_202_ACCEPTED)
+
     try:
         runtime = InteractionAgentRuntime()
     except ValueError as ve:

@@ -1,11 +1,13 @@
 """Interaction Agent Runtime - handles LLM calls for user and agent turns."""
 
 import json
+import uuid
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Sequence, Set
 
 from .agent import build_system_prompt, prepare_message_with_history
-from .tools import ToolResult, get_tool_schemas, handle_tool_call
+from ..hub import get_dispatcher
+from .tools import CURRENT_REQUEST, ToolResult, get_tool_schemas, handle_tool_call
 from ...config import get_settings
 from ...services.conversation import get_conversation_log, get_working_memory_log
 from ...openrouter_client import request_chat_completion
@@ -130,6 +132,37 @@ class InteractionAgentRuntime:
                 response="",
                 error=str(exc),
             )
+
+    # Stateless mode: every event queued since the last turn, handled in one turn
+    async def process(self, events: Sequence[Any]) -> InteractionResult:
+        """Handle a batch of inbox events (user messages, agent results, alerts) as one turn."""
+
+        try:
+            transcript_before = self._load_conversation_transcript()
+            for event in events:
+                if event.kind == "user":
+                    self.conversation_log.record_user_message(event.text)
+                else:
+                    self.conversation_log.record_agent_message(event.text)
+
+            messages = prepare_message_with_history(
+                "", transcript_before,
+                running=get_dispatcher().running(),
+                events=[{"kind": e.kind, "text": e.text} for e in events],
+            )
+            token = CURRENT_REQUEST.set(uuid.uuid4().hex)
+            try:
+                summary = await self._run_interaction_loop(build_system_prompt(), messages)
+            finally:
+                CURRENT_REQUEST.reset(token)
+
+            final_response = self._finalize_response(summary)
+            if final_response and not summary.user_messages:
+                self.conversation_log.record_reply(final_response)
+            return InteractionResult(True, final_response, execution_agents_used=len(summary.execution_agents))
+        except Exception as exc:
+            logger.error("Interaction agent (batched turn) failed", extra={"error": str(exc)})
+            return InteractionResult(False, "", error=str(exc))
 
     # Core interaction loop that handles LLM calls and tool executions until completion
     async def _run_interaction_loop(

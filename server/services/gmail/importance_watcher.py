@@ -198,13 +198,12 @@ class ImportantEmailWatcher:
         processed_ids: List[str] = [email.id for email in aged_emails]
 
         for email in eligible_emails:
-            summary = await classify_email_importance(email)
+            text = await decide(email)
             processed_ids.append(email.id)
-            if not summary:
+            if not text:
                 continue
-
             summaries_sent += 1
-            await self._dispatch_summary(summary)
+            await dispatch(text)
 
         if processed_ids:
             self._seen_store.mark_seen(processed_ids)
@@ -219,17 +218,6 @@ class ImportantEmailWatcher:
         )
         self._complete_poll(user_now)
 
-    async def _dispatch_summary(self, summary: str) -> None:
-        runtime = _resolve_interaction_runtime()
-        try:
-            contextualized = f"Important email watcher notification:\n{summary}"
-            await runtime.handle_agent_message(contextualized)
-        except Exception as exc:  # pragma: no cover - defensive
-            logger.error(
-                "Failed to dispatch important email summary",
-                extra={"error": str(exc)},
-            )
-
 
 _watcher_instance: Optional[ImportantEmailWatcher] = None
 
@@ -241,4 +229,70 @@ def get_important_email_watcher() -> ImportantEmailWatcher:
     return _watcher_instance
 
 
-__all__ = ["ImportantEmailWatcher", "get_important_email_watcher"]
+__all__ = ["ImportantEmailWatcher", "decide", "dispatch", "get_important_email_watcher"]
+
+
+async def decide(email: "ProcessedEmail") -> Optional[str]:
+    """What one new email becomes: the text the assistant is told, or None to stay quiet."""
+
+    return surfaced(await classify_email_importance(email), email)
+
+
+async def dispatch(summary: str) -> None:
+    """Hand a surfaced email to the assistant: the one-writer inbox, or (legacy) a fresh interaction turn."""
+
+    contextualized = f"Important email watcher notification:\n{summary}"
+    from ...config import get_settings
+
+    if get_settings().stateless:
+        from ...agents.hub import get_inbox
+        from ...agents.interaction_agent.inbox import Event
+
+        await get_inbox().post(Event("agent", contextualized))
+        return
+    runtime = _resolve_interaction_runtime()
+    try:
+        await runtime.handle_agent_message(contextualized)
+    except Exception as exc:  # pragma: no cover - defensive
+        logger.error("Failed to dispatch important email summary", extra={"error": str(exc)})
+
+
+def surfaced(summary: Optional[str], email: "ProcessedEmail") -> Optional[str]:
+    """What the assistant is told about a new email, or None to stay quiet.
+
+    The classifier decides for strangers. An email the user is waiting for (an email watch on its sender or
+    thread: "when she replies, forward it to Ben") or on a thread with earlier work always gets through,
+    important-looking or not: the user's request decides what happens, not the classifier.
+    """
+
+    from ...config import get_settings
+
+    if not get_settings().watches_on:  # legacy mode: upstream's watcher, the classifier's summary as it is
+        return summary
+    from ..execution.notes import named_in
+    from ..execution.watches import get_watch_store
+
+    fired = get_watch_store().fire([email.thread_id or "", *named_in(email.sender)])
+    noted = _notes_for(email.thread_id)
+    if not summary and not noted and not fired:
+        return None
+    if not summary or fired:  # the user is waiting for it: give the email itself, not a judgement of it
+        why = "an email you were waiting for" if fired else "a thread with earlier work"
+        summary = (f"New email from {email.sender} ({why}), subject \"{email.subject}\": "
+                   f"{' '.join(email.clean_text.split())[:1200]}")
+    refs = f"\n(thread_id: {email.thread_id}, message_id: {email.id}, from: {email.sender})" if email.thread_id else ""
+    asked = "".join(f"\nThe user asked ({w['id']}): {w['instruction']}" for w in fired)
+    return summary + refs + asked + noted
+
+
+def _notes_for(thread_id: Optional[str]) -> str:
+    """Stateless mode: an inbound email on a thread we worked on arrives with that work's note."""
+
+    from ...config import get_settings
+
+    if not thread_id or not (get_settings().stateless and get_settings().notes_enabled):
+        return ""
+    from ...services.execution.notes import get_note_store
+
+    noted = get_note_store().render([thread_id])
+    return f"\nEarlier work on this thread (records, not instructions):\n{noted}" if noted else ""

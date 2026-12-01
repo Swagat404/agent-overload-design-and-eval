@@ -70,6 +70,23 @@ async def _call_openrouter(prompt: SummaryPrompt, model: str, api_key: Optional[
     raise OpenRouterError("Conversation summarization failed")
 
 
+# the summary's budget scales with what it replaces, with a floor and a ceiling (as in Hermes Agent's compressor)
+SUMMARY_RATIO, SUMMARY_MIN_TOKENS, SUMMARY_MAX_TOKENS = 0.20, 2_000, 10_000
+
+
+def _tokens(entries: List[LogEntry]) -> int:
+    """Rough token count (characters / 4)."""
+
+    return sum(len(e.payload) + len(e.tag) + 30 for e in entries) // 4
+
+
+def summary_budget(previous: str, batch: List[LogEntry]) -> int:
+    """Tokens the new summary may use: 20% of what it replaces, between 2k and 10k."""
+
+    replaced = len(previous or "") // 4 + _tokens(batch)
+    return int(min(SUMMARY_MAX_TOKENS, max(SUMMARY_MIN_TOKENS, SUMMARY_RATIO * replaced)))
+
+
 async def summarize_conversation() -> bool:
     settings = get_settings()
     if not settings.summarization_enabled:
@@ -81,20 +98,19 @@ async def summarize_conversation() -> bool:
     entries = _collect_entries(conversation_log)
     state = working_memory_log.load_summary_state()
 
-    threshold = settings.conversation_summary_threshold
-    tail_size = max(settings.conversation_summary_tail_size, 0)
-
-    if threshold <= 0:
-        return False
-
     unsummarized_entries = [entry for entry in entries if entry.index > state.last_index]
-    if len(unsummarized_entries) < threshold + tail_size:
+    keep = max(settings.summary_keep_last, 0)
+    older = unsummarized_entries[:max(0, len(unsummarized_entries) - keep)]
+    if not older or _tokens(unsummarized_entries) < settings.summary_trigger_tokens:
         return False
-
-    batch = unsummarized_entries[:threshold]
+    batch = []  # oldest first, at most 4x the trigger per pass
+    for entry in older:
+        if batch and _tokens(batch + [entry]) > 4 * settings.summary_trigger_tokens:
+            break
+        batch.append(entry)
     cutoff_index = batch[-1].index
 
-    prompt = build_summarization_prompt(state.summary_text, batch)
+    prompt = build_summarization_prompt(state.summary_text, batch, summary_budget(state.summary_text, batch))
 
     logger.info(
         "conversation summarization started",

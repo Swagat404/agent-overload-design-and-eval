@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Optional, Set
 
 from ..agents.execution_agent.batch_manager import ExecutionBatchManager
+from ..config import get_settings
 from ..agents.execution_agent.runtime import ExecutionResult
 from ..logging_config import logger
 from .triggers import TriggerRecord, get_trigger_service
@@ -89,11 +90,16 @@ class TriggerScheduler:
                     "scheduled_for": trigger.next_trigger,
                 },
             )
-            execution_manager = ExecutionBatchManager()
-            result = await execution_manager.execute_agent(
-                trigger.agent_name,
-                instructions,
-            )
+            if get_settings().stateless:
+                from ..agents.hub import get_dispatcher
+
+                # a fresh job, handed the note of the job that set this reminder (looked up by the trigger's id)
+                dispatcher = get_dispatcher()
+                key = dispatcher.new_key(f"Reminder: {trigger.payload}")
+                result = await dispatcher.submit(key, instructions + _reminder_note(trigger.id))
+            else:
+                execution_manager = ExecutionBatchManager()
+                result = await execution_manager.execute_agent(trigger.agent_name, instructions)
             if result.success:
                 self._handle_success(trigger, fired_at)
             else:
@@ -160,3 +166,14 @@ def get_trigger_scheduler() -> TriggerScheduler:
 
 
 __all__ = ["TriggerScheduler", "get_trigger_scheduler"]
+
+
+def _reminder_note(trigger_id: object) -> str:
+    """Stateless mode: what the job that set this reminder was asked and did (its note, keyed by the trigger id)."""
+
+    if not get_settings().notes_enabled:
+        return ""
+    from .execution.notes import get_note_store
+
+    noted = get_note_store().render([str(trigger_id)])
+    return f"\n\nEarlier work on this reminder:\n{noted}" if noted else ""

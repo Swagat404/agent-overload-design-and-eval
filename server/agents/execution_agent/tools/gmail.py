@@ -186,6 +186,7 @@ _SCHEMAS: List[Dict[str, Any]] = [
     },
     {
         "type": "function",
+        "annotations": {"readOnlyHint": True},  # only looks (MCP tool annotation)
         "function": {
             "name": "gmail_get_contacts",
             "description": "Retrieve Google contacts (connections) available to the authenticated Gmail account.",
@@ -215,6 +216,7 @@ _SCHEMAS: List[Dict[str, Any]] = [
     },
     {
         "type": "function",
+        "annotations": {"readOnlyHint": True},  # only looks (MCP tool annotation)
         "function": {
             "name": "gmail_get_people",
             "description": "Retrieve detailed Google People records or other contacts via Composio.",
@@ -252,6 +254,7 @@ _SCHEMAS: List[Dict[str, Any]] = [
     },
     {
         "type": "function",
+        "annotations": {"readOnlyHint": True},  # only looks (MCP tool annotation)
         "function": {
             "name": "gmail_list_drafts",
             "description": "List Gmail drafts for the connected account using Composio.",
@@ -277,6 +280,7 @@ _SCHEMAS: List[Dict[str, Any]] = [
     },
     {
         "type": "function",
+        "annotations": {"readOnlyHint": True},  # only looks (MCP tool annotation)
         "function": {
             "name": "gmail_search_people",
             "description": "Search Google contacts and other people records associated with the Gmail account.",

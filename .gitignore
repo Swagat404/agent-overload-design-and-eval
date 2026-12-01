@@ -1,10 +1,17 @@
-# Node / Next.js
+# dependencies and builds
 node_modules/
 .next/
 web/node_modules/
 web/.next/
+*.tsbuildinfo
+/package-lock.json
+.venv/
+server/venv/
+__pycache__/
+.pytest_cache/
+*.pyc
 
-# Logs
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -12,35 +19,26 @@ yarn-error.log*
 .server.log
 .server.pid
 
-# Envs
+# secrets and local settings
 .env
 .env.local
 .env.*.local
-
-# OS
+imessage/bridge.env
 .DS_Store
 
-# Python
-.venv/
-__pycache__/
-*.pyc
-
-# Database files
+# runtime data: conversations, notes, the connected inbox (never committed)
 *.db
 *.db-shm
 *.db-wal
-
-# Data folder
 server/data/
+server/data.before-*/
 data/
+# ...except the benchmark's inputs, built from the public Enron corpus
+!evals/realworld/data/
 
-# Python virtual environment
-server/venv/
+# benchmark run logs and model-call caches (rebuilt on demand)
+evals/bench/cache/
+evals/bench/results/logs/
 
-# Build metadata
-*.tsbuildinfo
-/package-lock.json
-
-# Generated documentation / analysis artifacts
-server/repomix-output.txt
-server/plans/
+# the article site, built by site/build.py and published from the gh-pages branch
+site/_site/

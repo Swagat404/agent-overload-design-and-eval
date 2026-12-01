@@ -77,6 +77,7 @@ _SCHEMAS: List[Dict[str, Any]] = [
     },
     {
         "type": "function",
+        "annotations": {"readOnlyHint": True},  # only looks (MCP tool annotation)
         "function": {
             "name": "listTriggers",
             "description": "List all triggers belonging to this execution agent.",

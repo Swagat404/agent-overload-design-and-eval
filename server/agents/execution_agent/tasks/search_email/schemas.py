@@ -14,6 +14,7 @@ COMPLETE_TOOL_NAME = "return_search_results"
 _SCHEMAS: List[Dict[str, Any]] = [
     {
         "type": "function",
+        "annotations": {"readOnlyHint": True},  # only looks (MCP tool annotation)
         "function": {
             "name": TASK_TOOL_NAME,
             "description": "Expand a raw Gmail search request into multiple targeted queries and return relevant emails.",

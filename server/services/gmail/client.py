@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import json
-import os
 import threading
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 from fastapi import status
@@ -28,15 +28,39 @@ def _normalized(value: Optional[str]) -> str:
     return (value or "").strip()
 
 
+# Upstream keeps the connected Gmail user only in memory, so after any restart the assistant loses its inbox
+# until someone reconnects from the web UI. It is saved next to the other server data and read back on start.
+_ACTIVE_USER_ID_PATH = Path(__file__).resolve().parents[2] / "data" / "gmail_user_id.txt"
+
+
 def _set_active_gmail_user_id(user_id: Optional[str]) -> None:
     sanitized = _normalized(user_id)
     with _ACTIVE_USER_ID_LOCK:
         global _ACTIVE_USER_ID
         _ACTIVE_USER_ID = sanitized or None
+        try:
+            if sanitized:
+                _ACTIVE_USER_ID_PATH.parent.mkdir(parents=True, exist_ok=True)
+                _ACTIVE_USER_ID_PATH.write_text(sanitized)
+            else:
+                _ACTIVE_USER_ID_PATH.unlink(missing_ok=True)
+        except OSError as exc:  # pragma: no cover - defensive
+            logger.warning("could not save the Gmail user", extra={"error": str(exc)})
+
+
+def _list_items(result: Any) -> list:
+    """Entries of a Composio list call: the current SDK returns them in `items`; older ones used `data`."""
+
+    if isinstance(result, dict):
+        return result.get("items") or result.get("data") or []
+    return getattr(result, "items", None) or getattr(result, "data", None) or []
 
 
 def get_active_gmail_user_id() -> Optional[str]:
     with _ACTIVE_USER_ID_LOCK:
+        global _ACTIVE_USER_ID
+        if _ACTIVE_USER_ID is None and _ACTIVE_USER_ID_PATH.is_file():
+            _ACTIVE_USER_ID = _normalized(_ACTIVE_USER_ID_PATH.read_text()) or None
         return _ACTIVE_USER_ID
 
 
@@ -212,12 +236,15 @@ def initiate_connect(payload: GmailConnectPayload, settings: Settings) -> JSONRe
             status_code=status.HTTP_400_BAD_REQUEST,
         )
 
-    user_id = payload.user_id or f"web-{os.getpid()}"
+    # one stable user per server (upstream used the process id, which changes on every restart)
+    user_id = payload.user_id or get_active_gmail_user_id() or "owner"
     _set_active_gmail_user_id(user_id)
     _clear_cached_profile(user_id)
     try:
         client = _get_composio_client(settings)
-        req = client.connected_accounts.initiate(user_id=user_id, auth_config_id=auth_config_id)
+        # Composio retired `initiate` for Composio-managed auth configs (400: "use /connected_accounts/link");
+        # `link` returns the same kind of connection request with a hosted consent page.
+        req = client.connected_accounts.link(user_id=user_id, auth_config_id=auth_config_id)
         data = {
             "ok": True,
             "redirect_url": getattr(req, "redirect_url", None) or getattr(req, "redirectUrl", None),
@@ -261,9 +288,7 @@ def fetch_status(payload: GmailStatusPayload) -> JSONResponse:
                 items = client.connected_accounts.list(
                     user_ids=[user_id], toolkit_slugs=["GMAIL"], statuses=["ACTIVE"]
                 )
-                data = getattr(items, "data", None)
-                if data is None and isinstance(items, dict):
-                    data = items.get("data")
+                data = _list_items(items)
                 if data:
                     account = data[0]
             except Exception:
@@ -380,9 +405,7 @@ def disconnect_account(payload: GmailDisconnectPayload) -> JSONResponse:
     else:
         try:
             items = client.connected_accounts.list(user_ids=[user_id], toolkit_slugs=["GMAIL"])
-            data = getattr(items, "data", None)
-            if data is None and isinstance(items, dict):
-                data = items.get("data")
+            data = _list_items(items)
         except Exception as exc:  # pragma: no cover - dependent on SDK
             logger.exception("Failed to list Gmail connections", extra={"user_id": user_id})
             return error_response(
@@ -433,6 +456,26 @@ def disconnect_account(payload: GmailDisconnectPayload) -> JSONResponse:
     if errors:
         payload["warnings"] = errors
     return JSONResponse(payload)
+
+
+def email_account(action: str) -> Dict[str, Any]:
+    """The user's email connection, for the assistant: whether it's connected, a link to connect, or unlinking.
+
+    Lets the user connect or disconnect Gmail from any chat (iMessage included), not only the web UI.
+    """
+
+    user_id = get_active_gmail_user_id() or "owner"
+    read = lambda resp: json.loads(resp.body)  # noqa: E731 - the same JSON the HTTP routes return
+    if action == "disconnect":
+        out = read(disconnect_account(GmailDisconnectPayload(user_id=user_id)))
+        return {"disconnected": bool(out.get("ok")), "error": out.get("error")}
+    state = read(fetch_status(GmailStatusPayload(user_id=user_id)))
+    if state.get("connected") or action == "status":
+        return {"connected": bool(state.get("connected")), "email": state.get("email")}
+    started = read(initiate_connect(GmailConnectPayload(user_id=user_id), get_settings()))
+    if not started.get("redirect_url"):
+        return {"connected": False, "error": started.get("error") or "could not start the connection"}
+    return {"connected": False, "link": started["redirect_url"]}
 
 
 def _normalize_tool_response(result: Any) -> Dict[str, Any]:

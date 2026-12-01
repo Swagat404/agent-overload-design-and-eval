@@ -47,7 +47,9 @@ _SYSTEM_PROMPT = dedent(
     RULES — Obey all of these simultaneously:
     1. Rebuild the entire briefing from scratch on every run; never append or partially edit prior text.
     2. Merge new actionable information while retaining still-relevant facts from the previous summary.
-    3. Remove items that are complete or obsolete unless the logs explicitly keep them active.
+    3. Remove items that are complete or obsolete unless the logs explicitly keep them active. Anything dated before
+       the current time has happened. A follow-up the user asked for ("when the landlord replies, send me the move-out date") stays in
+       Pending & Follow-ups until it has actually happened, even if the work around it is done.
     4. Convert every relative time phrase (today, tomorrow, next week, tonight, etc.) into explicit
        YYYY-MM-DD (and HH:MM when known) timestamps in the user's timezone.
     5. Include all salient details for people, locations, deliverables, tools, identifiers, budgets, and links
@@ -69,16 +71,26 @@ def _format_log_entries(entries: List[LogEntry]) -> str:
         label = entry.tag.replace("_", " ")
         payload = entry.payload.strip()
         index = entry.index if entry.index >= 0 else "?"
-        if payload:
-            lines.append(f"[{index}] {label}: {payload}")
-        else:
-            lines.append(f"[{index}] {label}: (empty)")
+        when = f" ({entry.timestamp})" if entry.timestamp else ""
+        lines.append(f"[{index}]{when} {label}: {payload or '(empty)'}")
     return "\n".join(lines) if lines else "(no new logs)"
 
 
-def build_summarization_prompt(previous_summary: str, entries: List[LogEntry]) -> SummaryPrompt:
+def _budget_line(budget_tokens: int) -> str:
+    if budget_tokens <= 0:
+        return ""
+    return (f"Length: keep the whole briefing under about {budget_tokens * 3 // 4} words. When space is short, drop "
+            "what is complete or past first, and keep open commitments, preferences and identifiers.")
+
+
+def build_summarization_prompt(previous_summary: str, entries: List[LogEntry], budget_tokens: int = 0) -> SummaryPrompt:
+    from ....utils import timezones
+
     content = dedent(
         f"""
+        Current time (user's timezone): {timezones.now_in_user_timezone("%Y-%m-%d %H:%M")}
+        {_budget_line(budget_tokens)}
+
         Existing memory summary:
         {_format_existing_summary(previous_summary)}
 

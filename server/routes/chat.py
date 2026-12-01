@@ -34,9 +34,12 @@ def clear_history() -> ChatHistoryClearResponse:
     execution_logs = get_execution_agent_logs()
     execution_logs.clear_all()
 
-    # Clear agent roster
+    # Clear agent roster and notes
     roster = get_agent_roster()
     roster.clear()
+    from ..services.execution.notes import get_note_store
+
+    get_note_store().clear()
 
     # Clear stored triggers
     trigger_service = get_trigger_service()
