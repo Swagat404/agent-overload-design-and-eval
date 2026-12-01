@@ -297,6 +297,11 @@ leaves both versions behind: 55 duplicates, and fewer than half of corrections a
 changes nothing here. The fix is coordination, not memory, so the control does as well as this design. Our three
 duplicates are real: the corrected draft was made but the old one wasn't removed.
 
+OpenPoke's own suggested fix was also run, once, after the freeze: semantic search that shows the coordinator only
+the five agents closest to the message (`OPENPOKE_LEGACY_ROSTER_TOP_K=5`, watches on). It cuts the coordinator's
+prompt by a third, but corrections stay at 41% (32–50) with 56 duplicates, and memory after a long gap is 76%
+(69–81) against 93% for this design (`busy-search.json`, `mem-long-search.json`).
+
 ### Over time: memory across the gap, four systems
 
 | everything kept | OpenPoke | OpenPoke + watches | Disposable jobs | **This design** |
@@ -408,7 +413,7 @@ them and the comparison still isolates the architecture.
   compaction and the prompts' structure without a model; what the model then does is measured only by the
   benchmarks.
 - **The notes and the profile rest on one benchmark** (the long gap). They tie with the control everywhere else.
-- **The watches baseline and held-out mailbox 2 were added after the freeze** (`evals/bench/results/FROZEN.md`).
+- **The watches baseline, held-out mailbox 2 and the roster-search run were added after the freeze** (`evals/bench/results/FROZEN.md`).
 - **Jobs and the coordinator rules were not tested apart** on persistent agents.
 - **No simulated user.** When a system asks a fair clarifying question ("London or Houston time?", "which Cara
   White?"), nobody answers, so the item counts as not done. Measured: upstream asked about time zones in 21

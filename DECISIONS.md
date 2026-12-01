@@ -16,7 +16,8 @@ it Thursday") can still land on the wrong one. The other systems studied (Claude
 research system, OpenInstinct) use disposable workers.
 
 **Evidence:** corrections applied cleanly 44% → 92%; duplicate drafts or bookings 55 → 3 (120 busy-hour episodes
-each). The roster's cost per coordinator call goes from 5,739 tokens at 400 requests (and growing) to 8.
+each). OpenPoke's suggested fix, search that shows only the five closest agents, stays at 41% with 56
+duplicates. The roster's cost per coordinator call goes from 5,739 tokens at 400 requests (and growing) to 8.
 
 ## 2. Keep continuity by job id
 

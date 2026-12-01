@@ -5,6 +5,8 @@
 * ``openpoke+watches``: upstream with only the watcher fixed: the same email watches as the other two (the
   ``watchEmail`` tool, a watched email passed on whatever the classifier thinks, and one line in each prompt
   saying so), and nothing else. The fair baseline for "persistent agents, fixed".
+* ``openpoke+search``: the same, plus OpenPoke's own suggested fix for overload: the coordinator sees only the 5
+  agents whose descriptions are most similar to the current message (semantic search), not the whole roster.
 * ``disposable``: the same code base with disposable jobs and no notes. The
   coordinator's chat summary is the only memory. The simplest fix, and a control.
 * ``ours``: disposable jobs, notes keyed by the ids tools hand out, search over
@@ -56,13 +58,14 @@ class _Clock:
 
 
 class OpenPoke(Assistant):
-    # variant: (architecture, notes, email watches in legacy mode)
-    VARIANTS = {"openpoke": ("legacy", True, False), "openpoke+watches": ("legacy", True, True),
-                "disposable": ("stateless", False, False), "ours": ("stateless", True, False)}
+    # variant: (architecture, notes, email watches in legacy mode, roster top-k in legacy mode: 0 lists all)
+    VARIANTS = {"openpoke": ("legacy", True, False, 0), "openpoke+watches": ("legacy", True, True, 0),
+                "openpoke+search": ("legacy", True, True, 5),
+                "disposable": ("stateless", False, False, 0), "ours": ("stateless", True, False, 0)}
 
     def __init__(self, variant: str):
         self.name = variant
-        self.arch, self.notes_on, self.legacy_watches = self.VARIANTS[variant]
+        self.arch, self.notes_on, self.legacy_watches, self.top_k = self.VARIANTS[variant]
         self.usage = {r: {"calls": 0, "prompt": 0, "completion": 0, "cached": 0, "cost": 0.0, "errors": 0}
                       for r in ("ia", "ea", "sum", "watch")}
         self._seen = 0
@@ -84,6 +87,7 @@ class OpenPoke(Assistant):
         self.apps, self.home = apps, Path(home)
         s = get_settings()
         s.architecture, s.notes_enabled, s.legacy_email_watches = self.arch, self.notes_on, self.legacy_watches
+        s.legacy_roster_top_k = self.top_k
         s.interaction_agent_model = s.execution_agent_model = s.summarizer_model = s.email_classifier_model = MODEL
         s.summary_trigger_tokens, s.summary_keep_last = COMPACTION
 

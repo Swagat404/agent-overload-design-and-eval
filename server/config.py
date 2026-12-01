@@ -95,6 +95,9 @@ class Settings(BaseModel):
     # (legacy mode): the fair baseline of persistent agents with the watcher fixed. Off by default, so legacy
     # mode stays upstream as shipped.
     legacy_email_watches: bool = Field(default=os.getenv("OPENPOKE_LEGACY_EMAIL_WATCHES", "off") == "on")
+    # legacy mode only: show the coordinator just the k agents most similar to the current message (OpenPoke's own
+    # suggested fix for overload: semantic search over agent descriptions). 0, the default, lists them all.
+    legacy_roster_top_k: int = Field(default=_env_int("OPENPOKE_LEGACY_ROSTER_TOP_K", 0))
 
     @property
     def stateless(self) -> bool:

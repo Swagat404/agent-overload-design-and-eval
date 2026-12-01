@@ -23,9 +23,9 @@ from typing import Dict, List
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = Path(__file__).parent / "results"
 KINDS = ["promise", "own work", "preference"]
-LABELS = {"openpoke": "OpenPoke (original)", "openpoke+watches": "OpenPoke + email watches", "disposable": "Disposable workers, summary only",
+LABELS = {"openpoke": "OpenPoke (original)", "openpoke+watches": "OpenPoke + email watches", "openpoke+search": "OpenPoke + watches + top-5 search", "disposable": "Disposable workers, summary only",
           "ours": "Our design"}
-COLORS = {"openpoke": "#c2410c", "openpoke+watches": "#ca8a04", "disposable": "#9ca3af", "ours": "#2563eb"}
+COLORS = {"openpoke": "#c2410c", "openpoke+watches": "#ca8a04", "openpoke+search": "#a16207", "disposable": "#9ca3af", "ours": "#2563eb"}
 PRICE = {"anthropic/claude-haiku-5.5": (0.10, 0.50)}
 
 

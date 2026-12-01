@@ -46,6 +46,9 @@ notes or the user profile (the control); and this design.
   Everywhere else the control ties or is slightly ahead, as on telling the user about each email exactly once
   (77% against 70%).
 
+OpenPoke's own suggested fix, showing the coordinator only the five most relevant agents, was also tested: it cuts
+the prompt by a third, but corrections still land cleanly only 41% of the time (56 duplicates).
+
 On WorkBench (COLM 2024), an independent benchmark with its own tasks and grader, the fork completes 88% of tasks
 against OpenPoke's 72%; that compares the whole fork, bug fixes included, and has no control.
 
@@ -55,7 +58,7 @@ against OpenPoke's 72%; that compares the whole fork, bug fixes included, and ha
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 
-pytest                                   # 47 deterministic checks: no model, no network, no keys
+pytest                                   # 48 deterministic checks: no model, no network, no keys
 python -m evals.bench.growth             # the size of the problem, counted (no model)
 python -m evals.bench.summary            # every headline number, from the saved results
 ```

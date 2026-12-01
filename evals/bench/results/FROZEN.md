@@ -74,3 +74,14 @@ No system, grader or saved result changed, and mailbox 1's material and results 
 A second held-out mailbox was then built with the fixed builders, chosen by the rule in `realworld/pick_heldout.py`
 before any of its mail was read: mann-k came first but supplied only 2 of the 5 meeting moments, so kaminski-v
 (Vince Kaminski) was used. All four systems were run on it once (`heldout2-mem-real.json`).
+
+## OpenPoke's suggested fix: roster search
+
+To test the fix OpenPoke's author sketched, a switch was added that is off by default
+(`OPENPOKE_LEGACY_ROSTER_TOP_K`, `server/services/execution/roster_search.py`): in legacy mode, the coordinator is
+shown only the k agents whose descriptions (name and first request) are most similar to the message, by
+`openai/text-embedding-3-small` embeddings. With k = 5 and email watches on, it was run once on the busy hour and
+the long gap (`busy-search.json`, `mem-long-search.json`). The long-gap run stopped at 147 of 180 runs when the
+account ran out of credit; the remaining 33 were run after it was topped up, by the same command, which keeps
+finished runs. No other system was re-run. `evals/bench/arm_digest.py` prints the same line for the previous
+commit and for the code with the switch, so the four earlier systems are unchanged.

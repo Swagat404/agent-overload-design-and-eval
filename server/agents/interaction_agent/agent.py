@@ -66,7 +66,7 @@ def prepare_message_with_history(
     if running is not None:
         sections.append(render_running(running))
     else:
-        sections.append(f"<active_agents>\n{_render_active_agents()}\n</active_agents>")
+        sections.append(f"<active_agents>\n{_render_active_agents(latest_text)}\n</active_agents>")
     # upstream never tells the coordinator the date; in a long history it guesses from old timestamps and
     # "tomorrow" lands on the wrong day. Placed after the history so the cached prefix doesn't change.
     from ...utils import timezones
@@ -104,13 +104,26 @@ def _render_conversation_history(transcript: str) -> str:
 
 
 # Legacy: every agent name ever created
-def _render_active_agents() -> str:
+def _render_active_agents(query: str = "") -> str:
     roster = get_agent_roster()
     roster.load()
     agents = roster.get_agents()
 
     if not agents:
         return "None"
+
+    k = get_settings().legacy_roster_top_k
+    if k > 0 and query.strip() and len(agents) > k:  # the search baseline: only the k most similar agents
+        from . import tools as ia_tools
+        from ...services.execution.roster_search import top_k
+
+        logs = ia_tools.get_execution_agent_logs()
+
+        def describe(name: str) -> str:
+            first = next((p for tag, _, p in logs.iter_entries(name) if tag == "agent_request"), "")
+            return f"{name}: {first[:300]}"
+
+        agents = top_k(query, agents, k, describe)
 
     rendered: List[str] = []
     for agent_name in agents:

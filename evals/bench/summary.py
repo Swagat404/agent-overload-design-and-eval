@@ -20,6 +20,12 @@ RESULTS = Path(__file__).resolve().parent / "results"
 WORKBENCH = Path(__file__).resolve().parents[1] / "workbench" / "results" / "workbench.json"
 SYSTEMS = [("openpoke", "OpenPoke"), ("disposable", "Disposable jobs (control)"), ("ours", "This design")]
 WATCHED = ("openpoke+watches", "OpenPoke + email watches")
+SEARCH = ("openpoke+search", "OpenPoke + watches + top-5 search")
+
+
+def _systems(rows: List[Dict]):
+    present = {r["system"] for r in rows}
+    return SYSTEMS[:1] + [x for x in (WATCHED, SEARCH) if x[0] in present] + SYSTEMS[1:]
 
 
 def exact_mcnemar(b: int, c: int) -> float:
@@ -64,7 +70,7 @@ def _header(first: str, systems=SYSTEMS) -> List[str]:
 
 def busy(rows: List[Dict]) -> List[str]:
     rows = [r for r in rows if r.get("items")]
-    systems = SYSTEMS[:1] + ([WATCHED] if any(r["system"] == WATCHED[0] for r in rows) else []) + SYSTEMS[1:]
+    systems = _systems(rows)
     n = {s: sum(1 for r in rows if r["system"] == s) for s, _ in systems}
     out = [f"### Busy hour (50 and 400 past tasks, 1–4 jobs at once; episodes per system: "
            + ", ".join(f"{label} {n[s]}" for s, label in systems) + ")", ""]
@@ -92,7 +98,7 @@ def memory(rows: List[Dict], title: str) -> List[str]:
     rows = [r for r in rows if r.get("why") not in ("error", "api error")]
     if not rows:
         return [f"### {title}", "", "(not run)", ""]
-    systems = SYSTEMS[:1] + ([WATCHED] if any(r["system"] == WATCHED[0] for r in rows) else []) + SYSTEMS[1:]
+    systems = _systems(rows)
     n = {s: sum(1 for r in rows if r["system"] == s) for s, _ in systems}
     out = [f"### {title} (runs per system: " + ", ".join(f"{label} {n[s]}" for s, label in systems) + ")", ""]
     out += _header("kept the memory (50 / 400 past tasks)", systems)
@@ -128,6 +134,8 @@ def memory(rows: List[Dict], title: str) -> List[str]:
     pairs = [("ours", "disposable")]
     if WATCHED[0] in n:
         pairs += [("ours", WATCHED[0]), ("disposable", WATCHED[0]), (WATCHED[0], "openpoke")]
+    if SEARCH[0] in n:
+        pairs += [("ours", SEARCH[0]), ("disposable", SEARCH[0]), (SEARCH[0], WATCHED[0])]
     label = dict(systems)
     out += [f"- {label[a]} vs {label[b]}: {paired(rows, a, b)}" for a, b in pairs]
     return out + [""]
@@ -154,9 +162,9 @@ def main() -> None:
     growth = RESULTS / "growth.md"
     if growth.exists():
         lines += ["### The overload, measured exactly (no model calls)", "", growth.read_text().strip(), ""]
-    lines += busy(_load("busy.json") + _load("busy-watches.json"))
+    lines += busy(_load("busy.json") + _load("busy-watches.json") + _load("busy-search.json"))
     lines += memory(_load("mem-real.json") + _load("mem-real-watches.json"), "Memory, real follow-up gap (Sally Beck's mailbox)")
-    lines += memory(_load("mem-long.json") + _load("mem-long-watches.json"),
+    lines += memory(_load("mem-long.json") + _load("mem-long-watches.json") + _load("mem-long-search.json"),
                     "Memory, long gap: 40–300 other requests in between")
     lines += memory(_load("heldout-mem-real.json") + _load("heldout-mem-real-watches.json"),
                     "Memory, held-out mailbox (Sara Shackleton), real gap, run once")
