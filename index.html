@@ -123,10 +123,10 @@ indefinitely. What that buys is continuity. A follow-up reaches the work it&rsqu
    worth mentioning, and a plain &ldquo;sounds good, see you Thursday&rdquo; usually isn&rsquo;t.</li>
 </ol>
 <figure><img loading="lazy" alt="Tokens added to every coordinator call as history grows: OpenPoke's roster reaches 5,739 tokens at 400 requests and 13,846 at 1,000; this design stays at 8" src="figures/chart-growth.svg" /></figure>
-<h2 id="what-everyone-else-does">What everyone else does</h2>
+<h2 id="how-others-design-it">How others design it</h2>
 <p>Before changing anything, I read how other assistants handle this: Claude Code, Hermes Agent, Anthropic&rsquo;s
 multi-agent research system, OpenInstinct, and a handful of memory libraries. They disagree about a lot, but on
-this they all agree: <strong>workers are disposable</strong>. A sub-agent gets a task, does it, reports back and is gone.
+this the ones I read agree: <strong>workers are disposable</strong>. A sub-agent gets a task, does it, reports back and is gone.
 OpenPoke&rsquo;s persistent agents are the outlier, as Shlok says himself.</p>
 <p>So where does the memory go? The answers rhyme too. Claude Code loads a folder&rsquo;s rules when you touch a file in
 it. Anthropic&rsquo;s guidance is to keep &ldquo;lightweight identifiers&rdquo; and load the real data through tools when you need
@@ -233,11 +233,14 @@ draft you&rsquo;re holding&rdquo;), or applied a standing rule (&ldquo;always cc
 </tbody>
 </table></div>
 <p><em>180 tests per system on each mailbox. The held-out mailboxes were never looked at while building the design.</em></p>
-<p>Most of OpenPoke&rsquo;s broken promises here came from one bug: its email watcher judged the awaited reply routine and
-dropped it. Fixing the watcher recovers most of them; what remains is a smaller gap in favour of disposable jobs.</p>
+<p>46 of OpenPoke&rsquo;s 47 broken promises on Sally&rsquo;s mailbox came from one bug: its email watcher judged the awaited
+reply routine and dropped it. Fixing the watcher recovers most of them; what remains is a smaller gap in favour of
+disposable jobs. At this gap the notes and the profile add nothing: disposable jobs alone tie with the full design
+or edge ahead on every mailbox.</p>
 <p><strong>On a benchmark I didn&rsquo;t write</strong>, WorkBench&rsquo;s 120 workplace tasks, the fork completes 88% against OpenPoke&rsquo;s 72%.
 That measures the assistant as a whole, bug fixes included.</p>
-<p>Intervals, paired tests and the failure analysis are in <a href="https://github.com/Swagat404/agent-overload-design-and-eval/blob/main/docs/design.md#results">the design document</a>.</p>
+<p>Every bar and cell is 120 to 180 tests per system, so 95% intervals are about ±4 to ±8 points. The full
+intervals, paired tests and failure analysis are in <a href="https://github.com/Swagat404/agent-overload-design-and-eval/blob/main/docs/design.md#results">the design document</a>.</p>
 <h2 id="should-i-have-just-shipped-the-control">Should I have just shipped the control?</h2>
 <p>Mostly, I did. Disposable jobs, one inbox, email watches and a coordinator that checks the apps are the core of
 the design, and they carry every result above. The notes and the profile are a small layer on top that earns its
@@ -260,26 +263,19 @@ most:</p>
 <h2 id="where-it-falls-short">Where it falls short</h2>
 <ul>
 <li><strong>The memory layer rests on one benchmark.</strong> Notes and the profile beat disposable jobs alone only once the chat
-  has forgotten an instruction; everywhere else the two tie.</li>
+  has forgotten an instruction (15 moments to 4). Everywhere else the control ties or is slightly ahead, as on
+  telling the user about each email exactly once (77% against 70%).</li>
 <li><strong>One model.</strong> Everything ran on Claude Haiku 5.5. A stronger model might narrow the gaps.</li>
 <li><strong>A benchmark isn&rsquo;t a user.</strong> Nobody answers a fair clarifying question (&ldquo;London or Houston time?&rdquo;), and replayed
   email arrives at the benchmark&rsquo;s &ldquo;now&rdquo;, not when it was sent.</li>
 <li><strong>Work without an id still lives only in the chat.</strong> That&rsquo;s the next thing I&rsquo;d build.</li>
 </ul>
 <h2 id="next-work-that-has-no-id">Next: work that has no id</h2>
-<p>Everything above leans on ids, and most of what an assistant does has them. Some work doesn&rsquo;t. &ldquo;Help me plan the
-Lisbon trip&rdquo; or &ldquo;help me choose between the two venues&rdquo; runs over weeks and many conversations, and there&rsquo;s no
-thread or event to hang it on. Today it lives only in the chat, and the chat forgets.</p>
-<p>The fix is to give that work an id of its own. When you start something like that, the assistant opens a small
-record for it under a short name (&ldquo;lisbon-trip&rdquo;): the goal, the decisions so far, including what you ruled out,
-the one open next step, and the exact ids of what it found along the way, such as the email with the hotel quote
-or the event for the flight. A job working on the trip is handed that id, so the record reaches it the way notes
-do. The coordinator sees only the few records still open, newest first; finished ones are marked done and drop
-out of view, so they don&rsquo;t grow back into a roster.</p>
-<p>Two rules keep it honest. The record is a summary, not permission: writing down &ldquo;book the 9am train&rdquo; books
-nothing, and the apps are still checked before anything is called done. And only real undertakings get one; &ldquo;what
-time is it in Lisbon?&rdquo; shouldn&rsquo;t. I haven&rsquo;t built or measured this. The first test I&rsquo;d write: start planning a
-trip, change the budget in a later conversation, and a week after that ask what&rsquo;s still undecided.</p>
+<p>Some work never touches anything with an id: &ldquo;help me plan the Lisbon trip&rdquo; runs over weeks of conversations with
+no thread or event to hang it on, so today it lives only in the chat. The next step is to give it an id of its
+own: a small record per undertaking (&ldquo;lisbon-trip&rdquo;) with the goal, decisions so far, the next step and the ids of
+what it found, handed to any job that works on it, the way notes are. It isn&rsquo;t built or measured yet; the design
+is in <a href="https://github.com/Swagat404/agent-overload-design-and-eval/blob/main/docs/design.md#future-work-undertakings-without-an-id">the design document</a>.</p>
 <h2 id="takeaways-for-builders">Takeaways for builders</h2>
 <ul>
 <li><strong>Keep the continuity, not the agent.</strong> Persistent agents buy something real: follow-ups reach the work they&rsquo;re
