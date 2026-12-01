@@ -19,30 +19,34 @@ public Enron corpus, a held-out mailbox and an independent benchmark.
 
 ## Results
 
-Claude Haiku 5.5 for every system. Brackets are 95% intervals.
+OpenPoke against this design, both on Claude Haiku 5.5:
 
-| | OpenPoke | OpenPoke + email watches | Disposable jobs (control) | This design |
-|---|---|---|---|---|
-| tokens the agent roster adds to every coordinator call, 400 past requests | 5,739 | 5,739 | 8 | 8 |
-| corrections applied cleanly, 1–4 jobs at once (120 episodes) | 44% (35–53) | not run | 91% (84–95) | 92% (85–96) |
-| duplicate drafts or bookings left behind (120 episodes) | 55 | not run | 0 | 3 |
-| memory kept, real follow-up gap (180 moments) | 66% (58–72) | 89% (83–93) | 96% (92–98) | 95% (91–97) |
-| memory kept, held-out mailbox (180 moments) | 69% (62–76) | 83% (77–88) | 86% (80–90) | 86% (80–90) |
-| memory kept, 40–300 requests later, 400 past tasks (90 moments) | 58% (47–67) | 66% (55–75) | 86% (77–91) | 90% (82–95) |
-| WorkBench, tasks done correctly (120 tasks) | 72% (64–80) | – | – | 88% (80–92) |
+| | OpenPoke | This design |
+|---|---:|---:|
+| Tokens the agent roster adds to every coordinator call, after 400 requests | 5,739 | 8 |
+| Corrections applied cleanly when several jobs run at once | 44% | 92% |
+| Duplicate drafts or bookings left behind, in 120 busy episodes | 55 | 3 |
+| Memory kept at the real follow-up gap | 66% | 95% |
+| Memory kept after 40–300 other requests | 58% | 90% |
+| Memory kept on a held-out mailbox | 69% | 86% |
+| WorkBench tasks done correctly | 72% | 88% |
 
-What the evidence supports, in order of confidence:
+**Where the gain comes from.** Two ablations separate the pieces: OpenPoke with only its email watcher fixed, and
+disposable jobs without notes or the user profile. Memory kept:
 
-1. **Disposable jobs fix the overload.** Corrections reach the work they correct and nothing is left behind twice;
-   the coordinator's prompt no longer grows with history.
-2. **Most of OpenPoke's broken promises were a separate bug**: its email watcher judged an awaited reply routine
-   and dropped it. Email watches fix that on their own (66% → 89%).
-3. **With the watcher fixed on both sides, persistent agents still fall behind once the chat has forgotten**
-   (66% against 86–90%). That gap is disposable jobs and the coordinator's rules together.
-4. **Notes and the user profile help only after the chat has forgotten** (15 to 4 against the control on the
-   same moments, p ≈ 0.02); they tie everywhere else, including on the held-out mailbox.
+| | OpenPoke, watcher fixed | Disposable jobs only | This design |
+|---|---:|---:|---:|
+| Real follow-up gap | 89% | 96% | 95% |
+| Held-out mailbox | 83% | 86% | 86% |
+| After 40–300 other requests | 66% | 86% | 90% |
 
-How it was tested, and its limits, are in [the design document](docs/design.md#how-it-was-tested).
+- **Disposable jobs fix the overload itself**: the roster, misrouted corrections and duplicates.
+- **Fixing OpenPoke's email watcher recovers most of its lost promises**, but once the chat has forgotten an
+  instruction, persistent agents still fall behind.
+- **Notes and the profile matter only after the chat has forgotten**; elsewhere they tie with disposable jobs alone.
+
+Intervals, paired tests and per-kind results are in [SUMMARY.md](evals/bench/results/SUMMARY.md); how it was
+tested, and its limits, in [the design document](docs/design.md#how-it-was-tested).
 
 ## Reproduce
 

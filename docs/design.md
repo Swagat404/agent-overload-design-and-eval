@@ -299,7 +299,6 @@ duplicates don't pass through the email watcher.
 | real follow-up gap, Sally (180 moments each) | 66% (58–72) | 89% (83–93) | 96% (92–98) | **95%** (91–97) |
 | held-out mailbox, real gap (180 each) | 69% (62–76) | 83% (77–88) | 86% (80–90) | **86%** (80–90) |
 | long gap, 400 past tasks (90 each) | 58% (47–67) | 66% (55–75) | 86% (77–91) | **90%** (82–95) |
-| long gap, 50 and 400 past tasks (180 each) | 62% (55–69) | not run | 87% (81–91) | **93%** (88–96) |
 
 Per kind (promises / its own work / preferences), at 400 past tasks:
 
