@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <text x="24" y="30" font-size="17" font-weight="700" fill="#0f172a">Records, not recollections</text>
+  <text x="24" y="50" font-size="12" fill="#64748b">Jobs come and go. What they did stays on the things they touched.</text>
+
+  <!-- inputs -->
+  <g font-size="12" fill="#0f172a">
+    <rect x="24" y="86" width="120" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="84" y="105" text-anchor="middle">your text</text>
+    <rect x="24" y="126" width="120" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="84" y="145" text-anchor="middle">an email arrives</text>
+    <rect x="24" y="166" width="120" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="84" y="185" text-anchor="middle">a reminder fires</text>
+  </g>
+  <path d="M144,101 L196,131" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <path d="M144,141 L196,141" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <path d="M144,181 L196,151" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+
+  <!-- coordinator -->
+  <rect x="198" y="96" width="210" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="303" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">coordinator</text>
+  <text x="303" y="142" text-anchor="middle" font-size="11.5" fill="#1e3a8a">reads one thing at a time</text>
+  <text x="303" y="159" text-anchor="middle" font-size="11.5" fill="#1e3a8a">sees only the jobs running now</text>
+  <text x="303" y="176" text-anchor="middle" font-size="11.5" fill="#1e3a8a">+ your standing preferences</text>
+
+  <!-- jobs -->
+  <path d="M408,141 L470,141" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <text x="439" y="132" text-anchor="middle" font-size="10.5" fill="#64748b">start, steer</text>
+  <rect x="472" y="106" width="130" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="537" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">a job</text>
+  <text x="537" y="154" text-anchor="middle" font-size="11.5" fill="#14532d">fresh, then gone</text>
+
+  <!-- apps -->
+  <path d="M602,141 L652,141" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <rect x="654" y="106" width="86" height="70" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="697" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">apps</text>
+  <text x="697" y="155" text-anchor="middle" font-size="11" fill="#475569">mail, calendar</text>
+
+  <!-- notes -->
+  <rect x="380" y="240" width="360" height="86" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="560" y="263" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">notes, keyed by the thing's own id</text>
+  <text x="396" y="284" font-size="11" fill="#78350f" font-family="ui-monospace, Menlo, monospace">thread 18c2f0…  asked: email Alice, fwd reply</text>
+  <text x="396" y="302" font-size="11" fill="#78350f" font-family="ui-monospace, Menlo, monospace">draft r-42      asked: hold until I say | did: held</text>
+  <path d="M520,176 L520,238" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <text x="514" y="212" text-anchor="end" font-size="10.5" fill="#64748b">writes a line</text>
+  <path d="M556,238 L556,178" stroke="#d97706" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#a)"/>
+  <text x="562" y="206" font-size="10.5" fill="#b45309">its note comes along</text><text x="562" y="219" font-size="10.5" fill="#b45309">when the id shows up</text>
+
+  <!-- watches -->
+  <rect x="24" y="240" width="300" height="86" rx="10" fill="#fdf4ff" stroke="#a21caf" stroke-width="1.5"/>
+  <text x="174" y="263" text-anchor="middle" font-size="13" font-weight="700" fill="#701a75">watches: "when she replies"</text>
+  <text x="174" y="284" text-anchor="middle" font-size="11.5" fill="#701a75">on her exact address or the thread</text>
+  <text x="174" y="302" text-anchor="middle" font-size="11.5" fill="#701a75">a match always reaches the coordinator</text>
+  <path d="M260,240 L260,189" stroke="#a21caf" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#a)"/>
+</svg>

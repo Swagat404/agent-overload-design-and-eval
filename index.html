@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixing OpenPoke&#x27;s agent overload</title>
+<meta name="description" content="Stop keeping agents around. Most of the fix is that one change; the rest is about what happens once the chat forgets.">
+<meta name="author" content="Swagat Bhowmik">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fixing OpenPoke&#x27;s agent overload">
+<meta property="og:description" content="Stop keeping agents around. Most of the fix is that one change; the rest is about what happens once the chat forgets.">
+<meta property="og:url" content="https://swagat404.github.io/agent-overload-design-and-eval/">
+<meta property="og:image" content="https://swagat404.github.io/agent-overload-design-and-eval/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://swagat404.github.io/agent-overload-design-and-eval/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdfdfc; --text: #1c1c1a; --muted: #6b6b66; --rule: #e7e6e1; --soft: #f4f3ef;
+  --link: #1f63b8; --accent: #257de0; --code-bg: #f3f2ee;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --text: #e9e8e3; --muted: #9b9a94; --rule: #2d2d2a; --soft: #1e1e1c;
+          --link: #7cb2f2; --accent: #338ced; --code-bg: #20201e; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 19px/1.68 var(--serif);
+        font-optical-sizing: auto; text-rendering: optimizeLegibility; }
+.top { max-width: 720px; margin: 0 auto; padding: 22px 20px 0; display: flex; justify-content: space-between;
+        align-items: center; font: 500 14px/1 var(--sans); }
+.top a { color: var(--muted); text-decoration: none; }
+.top a:hover { color: var(--text); }
+main { max-width: 720px; margin: 0 auto; padding: 56px 20px 40px; }
+header.article h1 { font: 700 clamp(32px, 5.2vw, 44px)/1.12 var(--sans); letter-spacing: -0.022em; margin: 0 0 14px; }
+header.article .dek { font: italic 400 21px/1.45 var(--serif); color: var(--muted); margin: 0 0 22px; }
+header.article .meta { font: 400 14px/1.5 var(--sans); color: var(--muted); padding-bottom: 28px;
+                        border-bottom: 1px solid var(--rule); margin-bottom: 36px; }
+header.article .meta a { color: var(--muted); }
+h2 { font: 650 25px/1.3 var(--sans); letter-spacing: -0.012em; margin: 2.2em 0 0.55em; }
+h3 { font: 600 19px/1.35 var(--sans); margin: 1.8em 0 0.5em; }
+p, ul, ol { margin: 0 0 1.05em; }
+li { margin: 0.3em 0; }
+strong { font-weight: 600; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+blockquote { margin: 1.4em 0; padding: 0.2em 0 0.2em 1.1em; border-left: 3px solid var(--accent); color: var(--muted);
+              font-style: italic; }
+code { font: 400 0.82em/1 var(--mono); background: var(--code-bg); padding: 0.14em 0.36em; border-radius: 4px; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 1.2em 0 1.4em;
+       font: 400 14px/1.55 var(--mono); }
+pre code { background: none; padding: 0; font-size: inherit; line-height: inherit; }
+figure { margin: 1.8em 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.table { overflow-x: auto; margin: 1.4em 0 1.6em; }
+table { width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--sans); font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; border-bottom: 1.5px solid var(--text); padding: 8px 10px 8px 0; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
+th:not(:first-child), td:not(:first-child) { white-space: nowrap; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4em 0; }
+footer { max-width: 720px; margin: 0 auto; padding: 28px 20px 64px; border-top: 1px solid var(--rule);
+          font: 400 14px/1.6 var(--sans); color: var(--muted); }
+footer a { color: var(--muted); }
+@media (max-width: 600px) {
+  body { font-size: 17.5px; }
+  main { padding-top: 36px; }
+  header.article .dek { font-size: 19px; }
+  h2 { font-size: 22px; }
+  table { font-size: 14px; }
+  td:first-child, th:first-child { min-width: 10.5em; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><a href="https://swagat404.github.io/agent-overload-design-and-eval/">Agent overload</a><a href="https://github.com/Swagat404/agent-overload-design-and-eval">Code on GitHub &rarr;</a></nav>
+<main>
+<article>
+<header class="article">
+<h1>Fixing OpenPoke&#x27;s agent overload</h1>
+<p class="dek">Stop keeping agents around. Most of the fix is that one change; the rest is about what happens once the chat forgets.</p>
+<div class="meta">Swagat Bhowmik &middot; December 1, 2026 &middot; 13 min read &middot;
+<a href="https://github.com/Swagat404/agent-overload-design-and-eval">code, data and every result</a></div>
+</header>
+<p>Near the end of his <a href="https://www.shloked.com/writing/openpoke">OpenPoke write-up</a>, Shlok Khemani lists the
+places his open-source Poke clone falls short. The first one is called <strong>Execution Agent Overload</strong>:</p>
+<blockquote>
+<p>Currently, the entire roster of Execution Agents is passed to the Interaction Agent with every request. After
+days of use, you might have hundreds of specialized agents &hellip; all competing for the Interaction Agent&rsquo;s
+attention.</p>
+</blockquote>
+<p>He sketches some fixes: semantic search over agent descriptions, archiving dormant agents, clustering related
+ones, a hot cache of recent ones. I spent a week on this problem, and ended up somewhere different. Every one of
+those ideas manages the pile of agents. I wanted to know why there is a pile at all.</p>
+<p>This post walks through what overload actually looks like, what I changed, how I tested it on a real person&rsquo;s
+mailbox, and what I got wrong along the way.</p>
+<h2 id="the-lunch-three-weeks-later">The lunch, three weeks later</h2>
+<p>OpenPoke&rsquo;s own example is a good place to start. You text: <em>&ldquo;Can you ask Alice if she&rsquo;s free for lunch
+tomorrow?&rdquo;</em> The coordinator (OpenPoke calls it the Interaction Agent) spawns a worker named &ldquo;Email to Alice&rdquo;,
+which finds her address, writes a draft and waits. You say send it. Done.</p>
+<p>In OpenPoke that worker never goes away. It keeps a full log of everything it did, and when you ask <em>&ldquo;did Alice
+reply?&rdquo;</em> an hour later, the coordinator finds &ldquo;Email to Alice&rdquo; on its roster and wakes it up, memory intact.
+That&rsquo;s the whole idea: an agent per piece of work, kept forever, so it remembers.</p>
+<p>Now fast-forward three weeks. The roster has a few hundred names on it: &ldquo;Email to Alice&rdquo;, &ldquo;Lunch with Alice&rdquo;,
+&ldquo;Alice re: offsite&rdquo;, &ldquo;Reschedule dentist&rdquo;. Three things start to go wrong:</p>
+<ol>
+<li><strong>Every message gets heavier.</strong> The coordinator sees the whole roster on every turn, whether it needs it or
+   not. Replaying a real executive&rsquo;s mailbox, that&rsquo;s 377 agents and about 5,700 extra tokens on every single call
+   after four months, and nearly 14,000 after about ten months.</li>
+<li><strong>The coordinator has to guess.</strong> <em>&ldquo;Actually, make it Thursday&rdquo;</em> has to land on the right agent. Pick a new
+   one, or the wrong old one, and you get a second draft next to the first.</li>
+<li><strong>Promises fall through the cracks.</strong> <em>&ldquo;When Alice replies, forward it to Nina&rdquo;</em> lives in that agent&rsquo;s log,
+   but nothing wakes the agent when the reply arrives. The email watcher decides on its own whether an email is
+   worth mentioning, and a plain &ldquo;sounds good, see you Thursday&rdquo; usually isn&rsquo;t.</li>
+</ol>
+<figure><img loading="lazy" alt="Tokens added to every coordinator call as history grows: OpenPoke's roster reaches 5,739 tokens at 400 requests and 13,846 at 1,000; this design stays at 8" src="figures/chart-growth.svg" /></figure>
+<h2 id="what-everyone-else-does">What everyone else does</h2>
+<p>Before changing anything, I read how other assistants handle this: Claude Code, Hermes Agent, Anthropic&rsquo;s multi-agent research system, OpenInstinct, and a handful of memory libraries. They
+disagree about a lot, but on this they all agree: <strong>workers are disposable</strong>. A sub-agent gets a task, does it,
+reports back and is gone. OpenPoke&rsquo;s persistent agents are the outlier.</p>
+<p>So where does the memory go? The answers rhyme too. Claude Code loads a folder&rsquo;s rules when you touch a file in
+it. Anthropic&rsquo;s guidance is to keep &ldquo;lightweight identifiers&rdquo; and load the real data through tools when you need
+it. OpenInstinct puts it bluntly: &ldquo;saved state is context, not proof.&rdquo; The memory lives next to the thing, and
+the source of truth is the app, not the chat.</p>
+<p>That gave me the idea the rest of this post is built on. The work OpenPoke remembers was always <em>about</em>
+something: an email thread, a draft, a calendar event. Those things already have ids, and every tool hands them
+out. So instead of remembering <em>who</em> did the work, remember <em>what</em> it was about.</p>
+<h2 id="five-small-pieces">Five small pieces</h2>
+<p>Here&rsquo;s the design. The first piece is the overload fix. The second fixes dropped promises. The last three are about
+remembering. They didn&rsquo;t all earn their place equally, and I&rsquo;ll come back to that.</p>
+<p><strong>Jobs, not agents.</strong> Every request starts a fresh job with its instructions and nothing else. When it&rsquo;s done, it
+reports and disappears. The coordinator only ever sees the jobs running right now, so its prompt doesn&rsquo;t grow
+with history. A correction (&ldquo;make it Thursday&rdquo;) goes straight to the job by its id; if the job already finished,
+it picks up its own conversation and edits the draft it made, instead of starting a second one.</p>
+<p><strong>Notes on the things.</strong> When a job finishes, the code (not the model) writes one line onto each thing it
+touched:</p>
+<pre><code>thread 18c2f0a9…  →  asked: email Alice re lunch, forward her reply to Nina | did: sent | reported: sent
+draft r-42        →  asked: draft to Ben, don't send yet | did: created | reported: held
+</code></pre>
+<p>Whenever a later job&rsquo;s tool results contain that id, the note comes along. If a job is about to change something
+whose note it hasn&rsquo;t read, the call is held once and the note is shown first, the same way Claude Code won&rsquo;t let
+you edit a file you haven&rsquo;t read. Nothing is guessed: an id is a field named <code>id</code>, a person is an email address,
+and that&rsquo;s it.</p>
+<p><strong>Watches for &ldquo;when she replies&rdquo;.</strong> A promise about an email that hasn&rsquo;t arrived yet becomes a watch on Alice&rsquo;s
+address or on the thread. Every new email is checked against open watches, and a match always reaches the
+assistant with your words attached, whatever the importance filter thinks of it. It&rsquo;s the event version of the
+reminders OpenPoke already had.</p>
+<p><strong>A small profile for standing rules.</strong> &ldquo;Always cc Sam on emails to Ben&rdquo; isn&rsquo;t attached to anything yet, so it gets
+its own record: a short list the coordinator saves when you state a rule, shown to the coordinator and every job
+on every turn. OpenInstinct, Hermes and Claude Code all keep something like this; none of them leaves it to a
+summary of the chat.</p>
+<p><strong>The apps are the record.</strong> When you say &ldquo;send that email to Patti&rdquo;, the coordinator doesn&rsquo;t answer from its
+memory of the chat, which might be summarized or wrong. It starts a job to look.</p>
+<figure><img loading="lazy" alt="The design: your texts, arriving emails and reminders go to one coordinator, which starts short-lived jobs; jobs write notes onto the things they touched, notes come back when those ids show up, and watches wake the coordinator when an awaited email arrives" src="figures/design.svg" /></figure>
+<h2 id="how-i-tested-it">How I tested it</h2>
+<p>Unit tests are easy here (the coordinator&rsquo;s prompt is byte-identical with 0 or 10,000 past tasks, a note shows up
+if and only if its id does). The hard question is whether the assistant actually behaves better, and I wanted an
+answer I&rsquo;d believe myself. So I set a few rules.</p>
+<p><strong>Use a real person&rsquo;s mail.</strong> The public Enron corpus has the real mailboxes of real executives. I used Sally
+Beck&rsquo;s, who ran operations: 2,531 emails, 197 people, her real sent mail as her past requests at her real pace.
+Only the wording of her texts to the assistant is generated (&ldquo;pls email patti re the ENW staff mtg, say&hellip;&rdquo;) and
+checked to mean exactly the same thing.</p>
+<p><strong>Compare against the strongest version of the alternative, not the weakest.</strong> Four systems, same model, same
+general bug fixes (the retired default model, the missing date, the eight-step limit and so on):
+OpenPoke&rsquo;s persistent agents; the same plus email watches, so the only difference left is the architecture; a
+<em>control</em> with disposable jobs and the coordination fixes but no notes or profile; and the full design. The control
+asks &ldquo;is the whole gain just stop keeping agents?&rdquo; The watches baseline asks &ldquo;or just the watcher?&rdquo; I added that one
+late, after someone reviewing a draft asked exactly that, and I&rsquo;m glad they did.</p>
+<p><strong>Grade what was done, not what was said.</strong> Who did the draft go to? Is Kimberly on the cc? Is there one event at
+2pm, or two? A model only judges questions of meaning (&ldquo;does this email propose Thursday?&rdquo;), and I kept 40 of its
+answers for a person to check.</p>
+<p><strong>Don&rsquo;t build the answer around the test.</strong> This was the hardest rule to keep. Every fix I made had to exist in
+some other system for the same reason; no prompt in the product mentions a name or a phrasing from the tests; and
+at the end I built the same benchmark from a second mailbox I&rsquo;d never looked at (Sara Shackleton, a lawyer) and
+ran it once. I also ran WorkBench, a published benchmark I had nothing to do with.</p>
+<p><strong>And use it.</strong> I hooked the fork up to iMessage and texted it from my phone, with a real Gmail account connected,
+including connecting and disconnecting the inbox by text. A live end-to-end test runs the same path.</p>
+<h2 id="what-i-found">What I found</h2>
+<p><strong>When several things happen at once, disposable jobs fix it.</strong> Four requests a few seconds apart, one corrected
+mid-way, two emails arriving in the middle:</p>
+<figure><img loading="lazy" alt="Corrections applied cleanly: OpenPoke 44%, control 91%, this design 92%" src="figures/chart-busy-corrections.svg" /></figure>
+<figure><img loading="lazy" alt="Duplicate drafts or bookings left behind: OpenPoke 55, control 0, this design 3" src="figures/chart-busy-duplicates.svg" /></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>120 busy-hour episodes each</th>
+<th>OpenPoke</th>
+<th>Control</th>
+<th>This design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>corrections applied cleanly</td>
+<td>44% (35–53)</td>
+<td>91% (84–95)</td>
+<td>92% (85–96)</td>
+</tr>
+<tr>
+<td>duplicate drafts or bookings</td>
+<td>55</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>requests done right</td>
+<td>88% (82–92)</td>
+<td>92% (87–96)</td>
+<td>94% (90–97)</td>
+</tr>
+</tbody>
+</table></div>
+<p>OpenPoke&rsquo;s duplicates are exactly the guessing problem: the correction lands on a new agent and both drafts
+survive. The control fixes it as well as the full design does. This is the overload the brief asked about, and the
+evidence that disposable jobs fix it is the cleanest I have. (Numbers in brackets are 95% intervals.)</p>
+<p><strong>Most of OpenPoke&rsquo;s broken promises were a different bug.</strong> 46 of its 47 broken promises had one cause: the email
+filter judged the awaited reply routine and threw it away, so nobody ever saw it. That isn&rsquo;t overload, and you can
+fix it without my design. So I did: I gave OpenPoke&rsquo;s persistent agents the same email watches and ran them again.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>everything kept, by gap</th>
+<th>OpenPoke</th>
+<th>OpenPoke + watches</th>
+<th>Control</th>
+<th>This design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>real follow-up gap (Sally, 180 moments)</td>
+<td>66%</td>
+<td>89%</td>
+<td>96%</td>
+<td>95%</td>
+</tr>
+<tr>
+<td>held-out mailbox, real gap (180 moments)</td>
+<td>69%</td>
+<td>83%</td>
+<td>86%</td>
+<td>86%</td>
+</tr>
+<tr>
+<td>40–300 requests later (400 past tasks, 90 moments)</td>
+<td>58%</td>
+<td>66%</td>
+<td>86%</td>
+<td>90%</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img loading="lazy" alt="Promises kept at 400 past tasks, four systems: real gap, long gap and the held-out mailbox" src="figures/chart-promises.svg" /></figure>
+<p>Three things in that table, in order of how much I trust them:</p>
+<ul>
+<li><strong>The watcher fix is worth a lot on its own</strong>: 66% to 89% at the real gap. Credit where it&rsquo;s due; that one
+  belongs to the watcher, not the architecture.</li>
+<li><strong>Once the chat forgets, persistent agents fall behind even with the watcher fixed</strong>: 66% against 86–90%. On the
+  same 90 moments, this design got it right where the fixed OpenPoke didn&rsquo;t 25 times, and the reverse 3 times. When I
+  read the failures, the commonest was the coordinator telling the user a draft was ready &ldquo;per your standing rule&rdquo;
+  without calling a single tool, then the agent that did the work not finding its own draft. To be precise about
+  it: this gap is the architecture <em>and</em> the coordinator rules together (&ldquo;the apps are the record&rdquo;, no drafting
+  from the chat), since the fixed OpenPoke has neither.</li>
+<li><strong>At the real gap the difference is small and not universal</strong>: 96% against 89% on Sally&rsquo;s mail (18 to 5 on the
+  same moments), but a tie on the held-out mailbox (86% against 83%), where the fixed OpenPoke actually kept the
+  most promises (77%, against 63–67%).</li>
+</ul>
+<p><strong>The memory pieces earn their keep only when the chat forgets.</strong> Against the control (disposable jobs, no notes,
+no profile), the full design ties at the real gap, 5 to 7 on the same moments, and ties on the held-out mailbox,
+6 to 7. Only at the long gap does it pull ahead: 15 to 4 (exact test, p ≈ 0.02), mostly on standing preferences
+(59 of 60 against 55 of 60). It&rsquo;s one test. I believe it, but I wouldn&rsquo;t build a product on it alone.</p>
+<p><strong>And on a benchmark I didn&rsquo;t write</strong>, WorkBench&rsquo;s 120 workplace tasks: 72% for OpenPoke as shipped, 88% for the
+fork. Most of OpenPoke&rsquo;s failures were the same thing: it looked something up, then asked permission instead of
+doing what it was told. WorkBench has no control arm and gives every task a fresh account, so it says the fork is a
+better assistant overall, bug fixes included, not that the architecture is why.</p>
+<h2 id="should-i-have-just-shipped-the-control">Should I have just shipped the control?</h2>
+<p>This is the question a reviewer asked me first, and it&rsquo;s the right one. Mostly, I did. The control <em>is</em> the core of
+the design: disposable jobs, one inbox, email watches, and a coordinator that checks the apps instead of trusting
+the chat. That&rsquo;s what fixes the overload, and it&rsquo;s what beats persistent agents even after their watcher is fixed.</p>
+<p>The notes and the profile are a small layer on top. I kept them for one reason: the place they help is an
+assistant you&rsquo;ve used for months, where the instruction you gave in January has long been summarized away, and
+that&rsquo;s exactly where the control starts to slip. They cost little: the coordinator&rsquo;s prompt doesn&rsquo;t grow, and after
+1,100 replayed tasks no note is longer than two lines. If I&rsquo;m wrong about them, <code>OPENPOKE_NOTES=off</code> turns them off.</p>
+<h2 id="what-i-got-wrong-along-the-way">What I got wrong along the way</h2>
+<p>Most of the week went into finding out my measurements were wrong, not my design. A few that taught me something:</p>
+<ul>
+<li><strong>My fake mailbox searched like the Gmail inbox screen, not like the Gmail API.</strong> It showed the last two
+  messages of each thread, so an early email was invisible behind later replies, and every system &ldquo;couldn&rsquo;t
+  find&rdquo; Patti&rsquo;s itinerary. OpenPoke&rsquo;s real search calls Gmail&rsquo;s message search, so mine had to too.</li>
+<li><strong>I threaded 2001&rsquo;s email by subject, and the mailbox owner was in every thread</strong>, so every &ldquo;Promotion&rdquo; email
+  from fifteen different people became one thread.</li>
+<li><strong>The judge marked correct answers wrong</strong> when they shared a message with other news, which quietly penalized
+  any system that batches its replies.</li>
+<li><strong>I gave the coordinator a reason to misuse a tool.</strong> OpenPoke&rsquo;s <code>send_draft</code> is a display tool: it shows the
+  user a draft a worker already wrote. In my design, once the coordinator had the user&rsquo;s preferences in front of
+  it, it started writing drafts itself with that tool, cc and all, and told the user they were ready. Nothing was
+  in the mailbox. That was my bug, not OpenPoke&rsquo;s. The fix was to take the tool away from the coordinator when jobs
+  write the email, not to add a rule asking it to behave.</li>
+<li><strong>My coordinator answered from memory.</strong> Weeks into a long history it told the user &ldquo;that email already went
+  out, twice&rdquo;, with no tool calls, because a summary said something like it. That&rsquo;s how I ended up with the
+  &ldquo;apps are the record&rdquo; rule, and then found OpenInstinct had written the same rule.</li>
+</ul>
+<p>The measurement bugs affected every system, and each was fixed for all of them before the final run.</p>
+<h2 id="where-it-falls-short">Where it falls short</h2>
+<ul>
+<li><strong>It still has a small duplicate problem.</strong> Three corrections left the old draft behind next to the new one;
+  the control left none. On 120 episodes that difference isn&rsquo;t significant, but it&rsquo;s real.</li>
+<li><strong>The fixed-watcher baseline didn&rsquo;t run the busy hour.</strong> I ran out of budget. Corrections and duplicates don&rsquo;t go
+  through the email watcher, so I don&rsquo;t expect it to change, but I haven&rsquo;t measured it.</li>
+<li><strong>The memory pieces rest on one test.</strong> Notes and the profile beat the control only at the long gap. Everywhere
+  else they tie, including on the held-out mailbox. I believe the long-gap result, but it&rsquo;s one benchmark.</li>
+<li><strong>One model.</strong> Everything ran on Claude Haiku 5.5. A stronger model might narrow the gaps.</li>
+<li><strong>No one answers questions.</strong> When an assistant fairly asks &ldquo;London or Houston time?&rdquo;, the test has no user to
+  reply, so it counts as not done.</li>
+<li><strong>Replayed email isn&rsquo;t live email.</strong> Emails arrive at the benchmark&rsquo;s &ldquo;now&rdquo;, not when they were sent; I picked
+  material that reads naturally, but not all of it does.</li>
+<li><strong>Ongoing projects without an id</strong> (planning a trip, choosing between two venues) still live only in the chat.</li>
+</ul>
+<h2 id="takeaways-for-builders">Takeaways for builders</h2>
+<ul>
+<li><strong>Don&rsquo;t keep agents to keep memory.</strong> Keep the memory, throw away the agent. A job that starts clean and reports
+  back is easier to route, easier to correct and doesn&rsquo;t make anything else heavier.</li>
+<li><strong>Hang memory on things that already have ids.</strong> Threads, drafts, events and orders come with exact keys. You
+  don&rsquo;t need search over your memories if you can look them up.</li>
+<li><strong>&ldquo;When X happens&rdquo; is a trigger, not a memory.</strong> If your assistant promises to act on an event, make the event
+  wake it up.</li>
+<li><strong>The app is the truth; the chat is a lossy copy.</strong> Before saying it&rsquo;s done, check.</li>
+<li><strong>Test against the strongest version of the alternative.</strong> A control told me most of the gain wasn&rsquo;t my
+  cleverest part; fixing the baseline&rsquo;s watcher told me which wins were the architecture&rsquo;s and which weren&rsquo;t. A
+  held-out mailbox told me which results were real everywhere and which only on the account I&rsquo;d stared at.</li>
+<li><strong>Your benchmark has more bugs than your design.</strong> Mine did, by a wide margin.</li>
+</ul>
+<p>The code, the benchmarks and every result file are in the repo. The design document has the details this post
+skips: <a href="https://github.com/Swagat404/agent-overload-design-and-eval/blob/main/docs/design.md">the design document</a>.</p>
+</article>
+</main>
+<footer>
+The design, the benchmarks and every result file are in the
+<a href="https://github.com/Swagat404/agent-overload-design-and-eval">repository</a>; the reasoning behind each decision is in
+<a href="https://github.com/Swagat404/agent-overload-design-and-eval/blob/main/docs/design.md">the design document</a>.
+Built on <a href="https://github.com/shlokkhemani/OpenPoke">OpenPoke</a> by Shlok Khemani.
+Benchmark mail from the public <a href="https://www.cs.cmu.edu/~enron/">Enron corpus</a>. MIT licensed.
+</footer>
+</body>
+</html>
