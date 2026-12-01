@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 948 316" font-family="system-ui, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="40" y="24" font-size="17" font-weight="700">Days later, does the assistant still do what you said?</text>
+<g transform="translate(0,46)">
+<g transform="translate(0,0)"><text x="40" y="10" font-size="14" font-weight="600">Promise</text>
+<line x1="40" x2="260" y1="184.0" y2="184.0" stroke="#e5e7eb"/><text x="34" y="188.0" font-size="11" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="260" y1="104.0" y2="104.0" stroke="#e5e7eb"/><text x="34" y="108.0" font-size="11" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="260" y1="24.0" y2="24.0" stroke="#e5e7eb"/><text x="34" y="28.0" font-size="11" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="200" font-size="11" text-anchor="middle" fill="#6b7280">400</text>
+<text x="150.0" y="216" font-size="11" text-anchor="middle" fill="#6b7280">past tasks</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,67"/>
+<line x1="50" x2="50" y1="95" y2="47" stroke="#ca8a04" stroke-opacity="0.35" stroke-width="6"/><circle cx="50" cy="67" r="4" fill="#ca8a04"/>
+<text x="58" y="71" font-size="12" font-weight="700" fill="#ca8a04">73%</text>
+</g>
+<g transform="translate(324,0)"><text x="40" y="10" font-size="14" font-weight="600">Own work</text>
+<line x1="40" x2="260" y1="184.0" y2="184.0" stroke="#e5e7eb"/><text x="34" y="188.0" font-size="11" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="260" y1="104.0" y2="104.0" stroke="#e5e7eb"/><text x="34" y="108.0" font-size="11" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="260" y1="24.0" y2="24.0" stroke="#e5e7eb"/><text x="34" y="28.0" font-size="11" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="200" font-size="11" text-anchor="middle" fill="#6b7280">400</text>
+<text x="150.0" y="216" font-size="11" text-anchor="middle" fill="#6b7280">past tasks</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,67"/>
+<line x1="50" x2="50" y1="95" y2="47" stroke="#ca8a04" stroke-opacity="0.35" stroke-width="6"/><circle cx="50" cy="67" r="4" fill="#ca8a04"/>
+<text x="58" y="71" font-size="12" font-weight="700" fill="#ca8a04">73%</text>
+</g>
+<g transform="translate(648,0)"><text x="40" y="10" font-size="14" font-weight="600">Preference</text>
+<line x1="40" x2="260" y1="184.0" y2="184.0" stroke="#e5e7eb"/><text x="34" y="188.0" font-size="11" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="40" x2="260" y1="104.0" y2="104.0" stroke="#e5e7eb"/><text x="34" y="108.0" font-size="11" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="40" x2="260" y1="24.0" y2="24.0" stroke="#e5e7eb"/><text x="34" y="28.0" font-size="11" text-anchor="end" fill="#6b7280">100%</text>
+<text x="50.0" y="200" font-size="11" text-anchor="middle" fill="#6b7280">400</text>
+<text x="150.0" y="216" font-size="11" text-anchor="middle" fill="#6b7280">past tasks</text>
+<polyline fill="none" stroke="#ca8a04" stroke-width="3" points="50,104"/>
+<line x1="50" x2="50" y1="131" y2="77" stroke="#ca8a04" stroke-opacity="0.35" stroke-width="6"/><circle cx="50" cy="104" r="4" fill="#ca8a04"/>
+<text x="58" y="108" font-size="12" font-weight="700" fill="#ca8a04">50%</text>
+</g>
+<rect x="40" y="232" width="14" height="4" fill="#ca8a04"/><text x="60" y="238" font-size="12">OpenPoke + email watches</text>
+</g></svg>
