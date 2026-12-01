@@ -205,20 +205,22 @@ most:
 ## Next: work that has no id
 
 Everything above leans on ids, and most of what an assistant does has them. Some work doesn't. "Help me plan the
-Lisbon trip" or "help me choose between the two venues" runs over weeks and many conversations, and there's no
-thread or event to hang it on. Today it lives only in the chat, and the chat forgets.
+Lisbon trip" or "help me choose between the two venues" runs over weeks and many conversations, with no thread or
+event to hang it on. Today it lives only in the chat, and the chat forgets.
 
 The fix is to give that work an id of its own. When you start something like that, the assistant opens a small
-record for it under a short name ("lisbon-trip"): the goal, the decisions so far, including what you ruled out,
-the one open next step, and the exact ids of what it found along the way, such as the email with the hotel quote
-or the event for the flight. A job working on the trip is handed that id, so the record reaches it the way notes
-do. The coordinator sees only the few records still open, newest first; finished ones are marked done and drop
-out of view, so they don't grow back into a roster.
+record under a short name, say "lisbon-trip". It holds the goal, the decisions so far (including what you ruled
+out), the one open next step, and the exact ids of what turned up along the way: the email with the hotel quote,
+the event for the flight. Any job working on the trip is handed that name, and the record reaches it the way notes
+do. The coordinator sees only the few records still open, newest first; finished ones are marked done and drop out
+of view, so they never grow back into a roster.
 
 Two rules keep it honest. The record is a summary, not permission: writing down "book the 9am train" books
 nothing, and the apps are still checked before anything is called done. And only real undertakings get one; "what
-time is it in Lisbon?" shouldn't. I haven't built or measured this. The first test I'd write: start planning a
-trip, change the budget in a later conversation, and a week after that ask what's still undecided.
+time is it in Lisbon?" doesn't.
+
+I haven't built or measured this yet. The first test I'd write: start planning a trip, change the budget in a
+later conversation, and a week later ask what's still undecided.
 
 ## Takeaways for builders
 
