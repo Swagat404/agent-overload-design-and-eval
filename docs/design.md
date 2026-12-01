@@ -1,9 +1,13 @@
 # Agent overload: the design and why each piece
 
-OpenPoke keeps every sub-agent forever so it can "remember". After weeks of use
-there are hundreds of them, "all competing for the Interaction Agent's
-attention". That is agent overload. This fork removes its cause rather than
-managing the pile.
+OpenPoke keeps every sub-agent, with its full log, for as long as the
+assistant runs. That is a deliberate choice: Poke's leaked system prompts tell
+its coordinator to "prefer to send messages to a relevant existing agent", and
+keeping the agent is how a follow-up ("did Alice reply?") reaches the work it
+is about. The cost is that after weeks of use there are hundreds of agents,
+"all competing for the Interaction Agent's attention". That is agent overload.
+This fork keeps the continuity and removes the cost: a follow-up finds earlier
+work by the exact ids it touched, not by an agent's name.
 
 **What fixes what**, with the evidence for each (details in [Results](#results)):
 
@@ -30,9 +34,10 @@ roster that grows by one agent per task. Every run of an agent then replays its
 entire log. The summary of the conversation, which OpenPoke also keeps, holds
 the first kind.
 
-So memory is addressed by **which agent did the work**. That is the mistake.
-The work was *about* something: an email thread, a draft, a calendar event, a
-person. Those things already have ids, and every tool hands them out.
+So memory is addressed by **which agent did the work**, and that address is a
+name, picked from a list that only grows. That is where the overload comes
+from. But the work was *about* something: an email thread, a draft, a calendar
+event, a person. Those things already have ids, and every tool hands them out.
 
 ## What other systems do
 
@@ -41,7 +46,8 @@ Anthropic's research system, OpenInstinct (an open-source iMessage
 assistant), Manus, Letta, OpenAI's Agents SDK, Mem0, Zep and OpenClaw handle
 this. The lessons:
 
-1. **Everyone else uses disposable workers.** Persistent named agents are the outlier.
+1. **Everyone else uses disposable workers.** Persistent named agents are the
+   outlier, as OpenPoke's own write-up notes.
 2. **A prose summary is a bad home for promises.** Summarizers are told to drop
    "completed" items (OpenPoke's is), and "email Alice" looks complete while
    "forward her reply" is still open.
@@ -73,8 +79,8 @@ this. The lessons:
    contract; Anthropic's research system gives each subagent "an objective, an
    output format ... and clear task boundaries").
 11. **Waiting for an event is a trigger, not a memory.** OpenInstinct has
-   schedules and monitors, and OpenPoke already has time triggers. "When she replies" belongs in the same place, keyed on the exact
-   sender or thread.
+   schedules and monitors, and OpenPoke already has time triggers. "When she
+   replies" belongs in the same place, keyed on the exact sender or thread.
 
 ## The design
 
@@ -402,8 +408,34 @@ them and the comparison still isolates the architecture.
 - **Strict about acting unasked.** A reversible, unsent reply to an incoming email counts as acting unasked.
 - **The fake mailbox is simpler than Gmail** in places no grade depends on: messages keep only their first
   recipient, there are no attachments (the corpus has none), and there is no 60-second polling delay.
-- **Accounts up to 400 tasks** (about four months at about 22 requests a week). Notes stay small regardless: replaying 1,100
-  tasks of history, no note has more than 2 lines.
+- **Accounts up to 400 tasks** (about four months at about 22 requests a week). Notes stay small regardless:
+  replaying 1,100 tasks of history, no note has more than 2 lines.
+- **Work without an id lives only in the chat.** An undertaking that spans conversations but touches nothing with
+  an id yet (planning a trip, choosing between two venues) has no record of its own. See Future work.
+
+## Future work: undertakings without an id
+
+Notes need an id to hang on, and some work has none until it is well under way. The next piece gives such work an
+id of its own: a small record per undertaking, opened when the user starts one and keyed by a short stable name
+(`lisbon-trip`). It holds the objective, a status (active, waiting, done, cancelled), the constraints and
+decisions so far, including rejected options, the single next step, and the exact ids of what was found along the
+way (a thread, an event, a URL), each with when it was observed.
+
+It fits the rest of the design without new machinery:
+
+- **It is one more id.** A job working on the undertaking is given its name, and the record reaches the job the
+  way a note does. The ids it lists lead to their own notes.
+- **It stays small in the prompt.** The coordinator sees an index of only the few most recently updated open
+  records (name, objective, next step); finished ones leave the index and remain searchable. A record is read in
+  full before it is continued or changed.
+- **A stale write can't undo a correction.** Updates carry the revision they read and fail if the record has
+  changed since. The number of records is capped, and at the cap the user is asked what to drop.
+- **It is a record, not permission.** Saving "book the 9am train" starts and authorizes nothing, and the apps
+  remain the record of what actually happened. One-off questions never open one.
+
+OpenInstinct's workstreams are the closest precedent, and this follows them. It is not built or measured here.
+The first benchmark would continue an undertaking in a new conversation after a constraint changed, and check that
+a one-off question does not open a record.
 
 ## Running
 

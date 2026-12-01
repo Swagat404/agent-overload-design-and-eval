@@ -3,15 +3,15 @@
 [![tests](https://github.com/Swagat404/agent-overload-design-and-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/Swagat404/agent-overload-design-and-eval/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Multi-agent assistants that keep a persistent sub-agent per task accumulate a roster that grows with every
-request. Every message to the coordinator carries the whole roster, and every follow-up ("actually, make it
-Thursday") has to be routed to the right agent by guessing. This is **agent overload**.
+[OpenPoke](https://github.com/shlokkhemani/OpenPoke), an open-source take on the Poke assistant, keeps a
+sub-agent for every piece of work, so a follow-up ("did Alice reply?") reaches the agent that remembers it. The
+cost grows with use: every message to the coordinator carries the whole roster of agents, and every follow-up
+("actually, make it Thursday") has to be routed to the right one by name. This is **agent overload**.
 
-This repository removes its cause rather than managing it, in [OpenPoke](https://github.com/shlokkhemani/OpenPoke),
-an open-source assistant in the style of Poke: workers are disposable jobs, and memory lives on the ids of the
-things work touched (an email thread, a draft, a calendar event), not inside agents. It is evaluated against the
-original, a disposable-jobs control and the original with its email watcher fixed, on real mailboxes from the
-public Enron corpus, a held-out mailbox and an independent benchmark.
+This repository keeps the continuity and removes the roster. Workers are disposable jobs, and earlier work is found
+through the ids of the things it touched (an email thread, a draft, a calendar event), not through an agent's name.
+It is evaluated against the original, a disposable-jobs control and the original with its email watcher fixed, on
+real mailboxes from the public Enron corpus, a held-out mailbox and an independent benchmark.
 
 **Read:** [the article](https://swagat404.github.io/agent-overload-design-and-eval/) (the story, in plain words) ·
 [the design](docs/design.md) (every decision, its precedent and its evidence) ·

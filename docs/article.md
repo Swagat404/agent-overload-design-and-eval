@@ -1,6 +1,6 @@
 # Fixing OpenPoke's agent overload
 
-*Stop keeping agents around. Most of the fix is that one change; the rest is about what happens once the chat forgets.*
+*Keep the continuity, not the agents. Most of the fix is that one change; the rest is about what happens once the chat forgets.*
 
 Near the end of his [OpenPoke write-up](https://www.shloked.com/writing/openpoke), Shlok Khemani lists the
 places his open-source Poke clone falls short. The first one is called **Execution Agent Overload**:
@@ -10,8 +10,9 @@ places his open-source Poke clone falls short. The first one is called **Executi
 > attention.
 
 He sketches some fixes: semantic search over agent descriptions, archiving dormant agents, clustering related
-ones, a hot cache of recent ones. I spent a week on this problem, and ended up somewhere different. Every one of
-those ideas manages the pile of agents. I wanted to know why there is a pile at all.
+ones, a hot cache of recent ones. All of them keep the agents and manage the pile, and that's no accident: the
+agents are the point of the design, as we'll see. I spent a week on this problem and ended up somewhere
+different. I kept what the agents are for, and let the agents go.
 
 This post walks through what overload actually looks like, what I changed, how I tested it on a real person's
 mailbox, and what I got wrong along the way.
@@ -24,7 +25,11 @@ which finds her address, writes a draft and waits. You say send it. Done.
 
 In OpenPoke that worker never goes away. It keeps a full log of everything it did, and when you ask *"did Alice
 reply?"* an hour later, the coordinator finds "Email to Alice" on its roster and wakes it up, memory intact.
-That's the whole idea: an agent per piece of work, kept forever, so it remembers.
+
+That's deliberate. Shlok rebuilt OpenPoke from Poke's leaked system prompts, which tell the coordinator to "prefer
+to send messages to a relevant existing agent rather than starting a new one". He then went a step further: where
+most systems, in his words, "treat sub-agents as ephemeral", OpenPoke keeps every agent and its whole log
+indefinitely. What that buys is continuity. A follow-up reaches the work it's about.
 
 Now fast-forward three weeks. The roster has a few hundred names on it: "Email to Alice", "Lunch with Alice",
 "Alice re: offsite", "Reschedule dentist". Three things start to go wrong:
@@ -42,18 +47,20 @@ Now fast-forward three weeks. The roster has a few hundred names on it: "Email t
 
 ## What everyone else does
 
-Before changing anything, I read how other assistants handle this: Claude Code, Hermes Agent, Anthropic's multi-agent research system, OpenInstinct, and a handful of memory libraries. They
-disagree about a lot, but on this they all agree: **workers are disposable**. A sub-agent gets a task, does it,
-reports back and is gone. OpenPoke's persistent agents are the outlier.
+Before changing anything, I read how other assistants handle this: Claude Code, Hermes Agent, Anthropic's
+multi-agent research system, OpenInstinct, and a handful of memory libraries. They disagree about a lot, but on
+this they all agree: **workers are disposable**. A sub-agent gets a task, does it, reports back and is gone.
+OpenPoke's persistent agents are the outlier, as Shlok says himself.
 
 So where does the memory go? The answers rhyme too. Claude Code loads a folder's rules when you touch a file in
 it. Anthropic's guidance is to keep "lightweight identifiers" and load the real data through tools when you need
 it. OpenInstinct puts it bluntly: "saved state is context, not proof." The memory lives next to the thing, and
-the source of truth is the app, not the chat.
+the source of truth is the app, not the chat. Even Poke seems to agree: its leaked worker prompt tells the worker
+that its history "may have gaps", so it can't lean on its own log either.
 
 That gave me the idea the rest of this post is built on. The work OpenPoke remembers was always *about*
 something: an email thread, a draft, a calendar event. Those things already have ids, and every tool hands them
-out. So instead of remembering *who* did the work, remember *what* it was about.
+out. So keep the continuity, but find earlier work by *what* it was about instead of *who* did it.
 
 ## Five small pieces
 
@@ -63,7 +70,8 @@ remembering. They didn't all earn their place equally, and I'll come back to tha
 **Jobs, not agents.** Every request starts a fresh job with its instructions and nothing else. When it's done, it
 reports and disappears. The coordinator only ever sees the jobs running right now, so its prompt doesn't grow
 with history. A correction ("make it Thursday") goes straight to the job by its id; if the job already finished,
-it picks up its own conversation and edits the draft it made, instead of starting a second one.
+it picks up its own conversation and edits the draft it made, instead of starting a second one. That's the
+continuity OpenPoke's agents were for, reached by an exact id instead of a name picked from a list.
 
 **Notes on the things.** When a job finishes, the code (not the model) writes one line onto each thing it
 touched:
@@ -139,7 +147,7 @@ mid-way, two emails arriving in the middle:
 | requests done right | 88% (82–92) | 92% (87–96) | 94% (90–97) |
 
 OpenPoke's duplicates are exactly the guessing problem: the correction lands on a new agent and both drafts
-survive. The control fixes it as well as the full design does. This is the overload the brief asked about, and the
+survive. The control fixes it as well as the full design does. This is the overload Shlok described, and the
 evidence that disposable jobs fix it is the cleanest I have. (Numbers in brackets are 95% intervals.)
 
 **Most of OpenPoke's broken promises were a different bug.** 46 of its 47 broken promises had one cause: the email
@@ -225,13 +233,33 @@ The measurement bugs affected every system, and each was fixed for all of them b
 - **Replayed email isn't live email.** Emails arrive at the benchmark's "now", not when they were sent; I picked
   material that reads naturally, but not all of it does.
 - **Ongoing projects without an id** (planning a trip, choosing between two venues) still live only in the chat.
+  That's the next thing I'd build.
+
+## Next: work that has no id
+
+Everything above leans on ids, and most of what an assistant does has them. Some work doesn't. "Help me plan the
+Lisbon trip" or "help me choose between the two venues" runs over weeks and many conversations, and there's no
+thread or event to hang it on. Today it lives only in the chat, and the chat forgets.
+
+The fix is to give that work an id of its own. When you start something like that, the assistant opens a small
+record for it under a short name ("lisbon-trip"): the goal, the decisions so far, including what you ruled out,
+the one open next step, and the exact ids of what it found along the way, such as the email with the hotel quote
+or the event for the flight. A job working on the trip is handed that id, so the record reaches it the way notes
+do. The coordinator sees only the few records still open, newest first; finished ones are marked done and drop
+out of view, so they don't grow back into a roster.
+
+Two rules keep it honest. The record is a summary, not permission: writing down "book the 9am train" books
+nothing, and the apps are still checked before anything is called done. And only real undertakings get one; "what
+time is it in Lisbon?" shouldn't. I haven't built or measured this. The first test I'd write: start planning a
+trip, change the budget in a later conversation, and a week after that ask what's still undecided.
 
 ## Takeaways for builders
 
-- **Don't keep agents to keep memory.** Keep the memory, throw away the agent. A job that starts clean and reports
-  back is easier to route, easier to correct and doesn't make anything else heavier.
+- **Keep the continuity, not the agent.** Persistent agents buy something real: follow-ups reach the work they're
+  about. Find that work by its ids instead of an agent's name, and a job that starts clean and reports back is
+  easier to route, easier to correct and doesn't make anything else heavier.
 - **Hang memory on things that already have ids.** Threads, drafts, events and orders come with exact keys. You
-  don't need search over your memories if you can look them up.
+  don't need search over your memories if you can look them up. And when the work has no id yet, give it one.
 - **"When X happens" is a trigger, not a memory.** If your assistant promises to act on an event, make the event
   wake it up.
 - **The app is the truth; the chat is a lossy copy.** Before saying it's done, check.
@@ -240,5 +268,5 @@ The measurement bugs affected every system, and each was fixed for all of them b
   held-out mailbox told me which results were real everywhere and which only on the account I'd stared at.
 - **Your benchmark has more bugs than your design.** Mine did, by a wide margin.
 
-The code, the benchmarks and every result file are in the repo. The design document has the details this post
-skips: [the design document](design.md).
+The code, the benchmarks and every result file are in the repo, and the details this post skips are in
+[the design document](design.md).
