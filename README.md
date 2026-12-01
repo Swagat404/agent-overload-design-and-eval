@@ -47,7 +47,8 @@ notes or the user profile (the control); and this design.
   (77% against 70%).
 
 OpenPoke's own suggested fix, showing the coordinator only the five most relevant agents, was also tested: it cuts
-the prompt by a third, but corrections still land cleanly only 41% of the time (56 duplicates).
+the prompt by a third, but corrections still land cleanly only 41% of the time (56 duplicates)
+([details](docs/design.md#openpokes-suggested-fix-searching-the-roster)).
 
 On WorkBench (COLM 2024), an independent benchmark with its own tasks and grader, the fork completes 88% of tasks
 against OpenPoke's 72%; that compares the whole fork, bug fixes included, and has no control.

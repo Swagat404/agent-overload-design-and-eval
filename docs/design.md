@@ -297,11 +297,6 @@ leaves both versions behind: 55 duplicates, and fewer than half of corrections a
 changes nothing here. The fix is coordination, not memory, so the control does as well as this design. Our three
 duplicates are real: the corrected draft was made but the old one wasn't removed.
 
-OpenPoke's own suggested fix was also run, once, after the freeze: semantic search that shows the coordinator only
-the five agents closest to the message (`OPENPOKE_LEGACY_ROSTER_TOP_K=5`, watches on). It cuts the coordinator's
-prompt by a third, but corrections stay at 41% (32–50) with 56 duplicates, and memory after a long gap is 76%
-(69–81) against 93% for this design (`busy-search.json`, `mem-long-search.json`).
-
 ### Over time: memory across the gap, four systems
 
 | everything kept | OpenPoke | OpenPoke + watches | Disposable jobs | **This design** |
@@ -354,6 +349,25 @@ in. Without them, for every system, promises kept are 48% / 90% / 93% / 98% and 
 mailbox 2 was built with the fixed builders: Vince Kaminski's (5,485 emails, 326 contacts), chosen by the rule in
 `realworld/pick_heldout.py` (the unused mailbox with the most sent mail that supplies every moment). On it the
 order is the same as on the development mailbox: 57% / 86% / 96% / 93%.
+
+### OpenPoke's suggested fix: searching the roster
+
+OpenPoke's author suggests semantic search over agent descriptions. It was run once, after the freeze, as a fifth
+system: OpenPoke with watches, where the coordinator sees only the five agents closest to the message
+(`OPENPOKE_LEGACY_ROSTER_TOP_K=5`; an agent's description is its name and first request). Busy hour and long gap,
+the same runs as above (`busy-search.json`, `mem-long-search.json`).
+
+| | OpenPoke | + watches | + watches + top-5 search | Disposable jobs | **This design** |
+|---|---|---|---|---|---|
+| corrections applied cleanly (busy hour) | 44% (35–53) | 44% (35–54) | 41% (32–50) | 91% (84–95) | **92%** (85–96) |
+| duplicate drafts or bookings | 55 | 57 | 56 | 0 | 3 |
+| memory kept, long gap | 62% (55–69) | 70% (63–76) | 76% (69–81) | 87% (81–91) | **93%** (88–96) |
+| coordinator prompt per call, 400 tasks (tokens) | 35.4k | 35.7k | 23.9k | 23.5k | 23.7k |
+
+Search brings the coordinator's prompt down to the size of the disposable designs, yet corrections stay at 41%.
+With prompt size held roughly equal, the gap remains: the size of the list was never the problem; picking from it
+by name was. On memory it is a small, uncertain gain over watches alone (31 vs 21, p = 0.21) and stays behind
+this design (37 vs 6, p ≈ 2e-6) and the control (34 vs 14, p ≈ 0.006).
 
 ### Independent benchmark: WorkBench
 

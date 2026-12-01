@@ -137,8 +137,8 @@ OpenPoke applies fewer than half of the corrections cleanly and leaves 55 duplic
 the correction lands on a new agent, and both versions survive. Fixing its email watcher changes neither. With
 disposable jobs, a correction goes to the job that did the work, and the duplicates all but disappear (0 to 3).
 This is routing, not memory: the control, which has no notes, gets 91%. Searching the roster, OpenPoke's own
-suggestion, doesn't help either: corrections stay at 41%. The list gets shorter, but the coordinator still picks
-from it by name.
+suggestion, brings the prompt down to the same size as the disposable designs, yet corrections stay at 41%. The
+size of the list was never the problem; picking from it by name was.
 
 **Memory: once the chat has forgotten, disposable jobs keep far more.** Here, 40 to 300 of Sally's other requests
 come between setting something up and needing it, so the chat summary has long since lost the instruction.
